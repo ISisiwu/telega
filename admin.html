@@ -1,74 +1,248 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Админ-панель</title>
 <style>
-:root{--bg:#0e1621;--card:#17212b;--bar:#242f3d;--txt:#f5f5f5;--sub:#8a9bab;--acc:#2aabee;--red:#e5484d;color-scheme:dark}
+:root{--bg:#0e1621;--card:#17212b;--bar:#242f3d;--txt:#f5f5f5;--sub:#8a9bab;--acc:#2aabee;--red:#e5484d;--grn:#3dbd5d;color-scheme:dark}
 *{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--txt);font:16px -apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-bottom:30px}
 header{background:var(--bar);padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:2}
 header h1{font-size:19px;flex:1}.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:14px;cursor:pointer}
-.btn.g{background:var(--card);color:var(--txt)}.wrap{max-width:720px;margin:auto;padding:12px}
+.btn.g{background:var(--card);color:var(--txt)}.btn.r{background:var(--red)}.wrap{max-width:760px;margin:auto;padding:12px}
 .box{background:var(--card);border-radius:14px;padding:16px;margin:12px 0;line-height:1.5}
 .box code{background:var(--bar);padding:2px 6px;border-radius:6px;word-break:break-all;display:inline-block}
-#st{display:flex;gap:10px}#st div{flex:1;background:var(--card);border-radius:14px;padding:14px;text-align:center;color:var(--sub);font-size:13px}#st b{display:block;font-size:26px;color:var(--txt)}
-#q{width:100%;background:var(--card);border:0;border-radius:12px;padding:12px 14px;color:var(--txt);font-size:16px;margin:12px 0;outline:0}
+.box h3{font-size:16px;margin-bottom:6px}.hint{color:var(--sub);font-size:13px;margin-top:6px}
+#tabs{display:flex;gap:6px;overflow:auto;margin:4px 0 10px}#tabs button{flex:none;background:var(--card);color:var(--sub);border:0;border-radius:10px;padding:9px 14px;font-size:14px;cursor:pointer}#tabs button.on{background:var(--acc);color:#fff}
+#st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#st div{background:var(--card);border-radius:14px;padding:12px 6px;text-align:center;color:var(--sub);font-size:12px}#st b{display:block;font-size:19px;color:var(--txt);margin-bottom:2px}
+@media(max-width:520px){#st{grid-template-columns:repeat(2,1fr)}}
+.in2,#q,select,.ib2{width:100%;background:var(--card);border:0;border-radius:12px;padding:12px 14px;color:var(--txt);font-size:16px;outline:0}#q{margin:12px 0 8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.chips button{background:var(--card);color:var(--sub);border:0;border-radius:16px;padding:6px 12px;font-size:13px;cursor:pointer}.chips button.on{background:var(--acc);color:#fff}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:8px}.bar select{flex:1;padding:9px 12px;font-size:14px}.bar .btn{flex:none}
 .u{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px}
-.u.bn{outline:1px solid var(--red)}.av{width:44px;height:44px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-weight:600;flex:none}
-.in{flex:1;min-width:0}.nm{font-weight:600}.nm i{background:var(--red);font-style:normal;font-size:11px;border-radius:8px;padding:1px 6px;margin-left:4px}
+.u.bn{outline:1px solid var(--red)}.av{width:44px;height:44px;border-radius:50%;background:var(--acc) center/cover;display:grid;place-items:center;font-weight:600;flex:none}
+.in{flex:1;min-width:0;cursor:pointer}.nm{font-weight:600}.nm i{background:var(--red);font-style:normal;font-size:11px;border-radius:8px;padding:1px 6px;margin-left:4px}
 .s{color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.id{font-size:11px}
 .ac{display:flex;flex-direction:column;gap:6px}.ac button{background:var(--bar);color:var(--txt);border:0;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}.ac .d{color:var(--red)}
-.e{text-align:center;color:var(--sub);padding:30px}#t{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:18px;opacity:0;transition:.25s;pointer-events:none}#t.on{opacity:1}
-.m{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:5}.m.on{display:flex}.mb{background:var(--card);border-radius:16px;padding:18px;width:min(92%,380px)}.mb h2{font-size:18px}.mb label{display:block;color:var(--sub);font-size:13px;margin-top:12px}.mb input{width:100%;background:var(--bar);border:0;border-radius:10px;padding:10px;color:var(--txt);font-size:16px;margin-top:4px;outline:0}.qk{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.qk button{background:var(--bar);color:var(--txt);border:0;border-radius:8px;padding:6px 10px;cursor:pointer}.row{display:flex;gap:8px;margin-top:16px}.row .btn{flex:1}
+.e{text-align:center;color:var(--sub);padding:30px}#t{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:18px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90%;text-align:center}#t.on{opacity:1}
+.m{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:5}.m.on{display:flex}.mb{background:var(--card);border-radius:16px;padding:18px;width:min(92%,400px);max-height:90vh;overflow:auto}.mb h2{font-size:18px}.mb label{display:block;color:var(--sub);font-size:13px;margin-top:12px}.mb input,.box input,.box select{width:100%;background:var(--bar);border:0;border-radius:10px;padding:10px;color:var(--txt);font-size:16px;margin-top:4px;outline:0}.qk{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.qk button{background:var(--bar);color:var(--txt);border:0;border-radius:8px;padding:6px 10px;cursor:pointer}.row{display:flex;gap:8px;margin-top:16px}.row .btn{flex:1}
+.pf{text-align:center}.pf .av{width:84px;height:84px;font-size:32px;margin:0 auto 8px}.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--bar);font-size:14px}.kv span{color:var(--sub)}.kv b{font-weight:500;text-align:right;word-break:break-all}
+.gl{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.gl i{font-style:normal;background:var(--bar);border-radius:8px;padding:3px 8px;font-size:12px}.gl i.n{background:#3a2a6a}
+.lg{font-size:13px;padding:7px 0;border-bottom:1px solid var(--bar)}.lg span{color:var(--sub);display:block;font-size:11px}
 </style></head><body>
 <header><h1>🛡 Админ-панель</h1><button class="btn g" onclick="load()">Обновить</button></header>
 <div class="wrap"><div class="box" id="msg">Загрузка…</div>
-<div id="main" hidden><div id="st"></div><input id="q" placeholder="Поиск: имя, @ник или UID" oninput="render()"><div id="list"></div></div></div>
+<div id="main" hidden>
+<div id="tabs"><button class="on" data-t="users" onclick="tab('users')">👥 Люди</button><button data-t="bulk" onclick="tab('bulk')">⚡ Массово</button><button data-t="clean" onclick="tab('clean')">🧹 Чистка</button><button data-t="log" onclick="tab('log')">📜 Журнал</button></div>
+
+<section id="p-users"><div id="st"></div>
+<input id="q" placeholder="Поиск: имя, @ник или UID" oninput="shown=50;render()">
+<div class="chips" id="chips"></div>
+<div class="bar"><select id="so" onchange="shown=50;render()"><option value="new">Сначала новые</option><option value="old">Сначала старые</option><option value="stars">Больше ⭐</option><option value="ton">Больше 💎</option><option value="gifts">Больше подарков</option><option value="name">По имени А–Я</option></select><button class="btn g" onclick="exportCsv()">⬇ CSV</button></div>
+<div id="list"></div></section>
+
+<section id="p-bulk" hidden><div class="box"><h3>⚡ Массовые действия</h3>
+<p>Применяются к тем, кого сейчас показывает вкладка «Люди» (поиск и фильтр учитываются). Себя в расчёт не берём.</p>
+<p class="hint" id="bcnt"></p>
+<label class="hint" style="display:block;margin-top:12px">Действие</label>
+<select id="bk"><option value="as">⭐ Начислить звёзды</option><option value="ss">⭐ Установить звёзды</option><option value="at">💎 Начислить TON</option><option value="st">💎 Установить TON</option><option value="ban">⛔ Забанить</option><option value="unban">✅ Разбанить</option></select>
+<label class="hint" style="display:block;margin-top:10px" id="bal">Количество</label><input id="ba" type="number" min="0" step="any" placeholder="например 1000">
+<label class="hint" style="display:block;margin-top:10px" id="brl">Причина бана (необязательно)</label><input id="br" maxlength="200" placeholder="спам, мультиаккаунты…">
+<div class="row"><button class="btn g" onclick="tab('users')">К списку</button><button class="btn" onclick="bulk()">Выполнить</button></div></div></section>
+
+<section id="p-clean" hidden><div class="box"><h3>🧹 Проверка базы</h3><p>Ищет «осиротевшие» ники и баны, а также аккаунты с битой записью ника.</p><div class="row"><button class="btn" onclick="scan()">Проверить</button></div></div><div id="cres"></div></section>
+
+<section id="p-log" hidden><div class="box"><h3>📜 Журнал действий</h3><p class="hint">Хранится только в этом браузере (последние 200 действий).</p><div id="lgl"></div><div class="row"><button class="btn g" onclick="clearLog()">Очистить журнал</button></div></div></section>
+</div></div>
+
 <div class="m" id="m" onclick="if(event.target===this)closeM()"><div class="mb"><h2 id="mt"></h2>
-<label>⭐ Звёзды</label><input id="ms" type="number" min="0"><div class="qk"><button onclick="addQ('ms',1000)">+1 000</button><button onclick="addQ('ms',10000)">+10 000</button><button onclick="addQ('ms',100000)">+100 000</button></div>
-<label>💎 TON</label><input id="mn" type="number" min="0" step="any"><div class="qk"><button onclick="addQ('mn',10)">+10</button><button onclick="addQ('mn',100)">+100</button></div>
+<label>⭐ Звёзды</label><input id="ms" type="number" min="0"><div class="qk"><button onclick="addQ('ms',1000)">+1 000</button><button onclick="addQ('ms',10000)">+10 000</button><button onclick="addQ('ms',100000)">+100 000</button><button onclick="$('ms').value=0">0</button></div>
+<label>💎 TON</label><input id="mn" type="number" min="0" step="any"><div class="qk"><button onclick="addQ('mn',10)">+10</button><button onclick="addQ('mn',100)">+100</button><button onclick="$('mn').value=0">0</button></div>
 <div class="row"><button class="btn g" onclick="closeM()">Отмена</button><button class="btn" onclick="saveBal()">Сохранить</button></div></div></div>
+
+<div class="m" id="dm" onclick="if(event.target===this)closeD()"><div class="mb" id="dmb"></div></div>
 <div id="t"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const FBC={apiKey:"AIzaSyBe2RnW-yMYyMLnu4mcYPZbl2olziEj0oA",authDomain:"telega-6024e.firebaseapp.com",projectId:"telega-6024e",storageBucket:"telega-6024e.firebasestorage.app",messagingSenderId:"131672769150",appId:"1:131672769150:web:dd6a296117f596f1e0ce2f"};
-let db,uid,users=[],banned=new Set();
+const LIM=2000;
+let db,uid,users=[],banned=new Set(),binfo={},F='all',shown=50,di=null,cb=null;
 const $=id=>document.getElementById(id);
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function toast(m){const t=$('t');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('ru-RU');
+const dt=t=>t?new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const phOk=s=>typeof s==='string'&&s.length<200000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
+const sv=u=>u.stars==null?1000:(+u.stars||0), tv=u=>u.ton==null?50:(+u.ton||0), gc=u=>Array.isArray(u.gifts)?u.gifts.length:0;
+let _tt;function toast(m){const t=$('t');t.textContent=m;t.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function log(a,x){try{const L=JSON.parse(localStorage.getItem('adm_log')||'[]');L.unshift({t:Date.now(),a:a,x:x||''});localStorage.setItem('adm_log',JSON.stringify(L.slice(0,200)))}catch(e){}}
+const who=u=>u?(u.name||'?')+' @'+(u.username||'—'):'?';
 function deny(extra){$('main').hidden=true;$('msg').hidden=false;$('msg').innerHTML=(extra?'<p>'+esc(extra)+'</p>':'')+'<p><b>Нет доступа.</b> Твой UID:</p><p><code id="myuid">'+esc(uid||'—')+'</code></p><p>Открой <code>firestore.rules</code>, вставь этот UID вместо <code>ВСТАВЬ_СВОЙ_UID</code>, опубликуй правила в Firebase Console (Firestore → Rules) и обнови страницу.</p><button class="btn" onclick="navigator.clipboard.writeText(uid).then(()=>toast(\'UID скопирован\'))">Скопировать UID</button>'}
 async function load(){
  try{
   if(!db){firebase.initializeApp(FBC);db=firebase.firestore();await firebase.auth().signInAnonymously();uid=firebase.auth().currentUser.uid}
-  const [us,bs]=await Promise.all([db.collection('users').limit(500).get(),db.collection('banned').get()]);
-  users=us.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.created||0)-(a.created||0));
-  banned=new Set(bs.docs.map(d=>d.id));
-  $('msg').hidden=true;$('main').hidden=false;render()
+  const [us,bs]=await Promise.all([db.collection('users').limit(LIM).get(),db.collection('banned').get()]);
+  users=us.docs.map(d=>Object.assign({id:d.id},d.data()));
+  banned=new Set();binfo={};bs.docs.forEach(d=>{banned.add(d.id);binfo[d.id]=d.data()||{}});
+  $('msg').hidden=true;$('main').hidden=false;render();renderLog()
  }catch(e){deny(e.code==='permission-denied'?'':'Ошибка: '+(e.code||e.message))}
 }
-function render(){
- const q=$('q').value.trim().toLowerCase();
- const l=users.filter(u=>!q||((u.name||'')+' '+(u.username||'')+' '+u.id).toLowerCase().includes(q));
- $('st').innerHTML='<div><b>'+users.length+'</b>пользователей</div><div><b>'+banned.size+'</b>в бане</div>';
- $('list').innerHTML=l.map(u=>{const b=banned.has(u.id);return '<div class="u'+(b?' bn':'')+'"><div class="av">'+esc((u.name||'?')[0]).toUpperCase()+'</div><div class="in"><div class="nm">'+esc(u.name)+(b?'<i>бан</i>':'')+'</div><div class="s">@'+esc(u.username)+' · '+(u.created?new Date(u.created).toLocaleDateString('ru-RU'):'—')+'</div><div class="s">⭐ '+fmt(u.stars==null?1000:u.stars)+' · 💎 '+fmt(u.ton==null?50:u.ton)+'</div><div class="s id">'+esc(u.id)+'</div></div><div class="ac"><button onclick="bal(\''+u.id+'\')">Баланс</button><button onclick="ban(\''+u.id+'\')">'+(b?'Разбанить':'Бан')+'</button><button class="d" onclick="del(\''+u.id+'\')">Удалить</button></div></div>'}).join('')||'<p class="e">Никого нет</p>'
+function tab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['users','bulk','clean','log'].forEach(k=>$('p-'+k).hidden=k!==t);if(t==='bulk')renderBulk();if(t==='log')renderLog()}
+function flt(){
+ const q=$('q').value.trim().toLowerCase().replace(/^@/,''),now=Date.now();
+ let l=users.filter(u=>!q||((u.name||'')+' '+(u.username||'')+' '+u.id).toLowerCase().includes(q));
+ if(F==='new')l=l.filter(u=>(u.created||0)>now-864e5);
+ if(F==='week')l=l.filter(u=>(u.created||0)>now-7*864e5);
+ if(F==='ban')l=l.filter(u=>banned.has(u.id));
+ if(F==='gift')l=l.filter(u=>gc(u)>0);
+ if(F==='rich')l=l.filter(u=>sv(u)>=100000);
+ const so=$('so').value,cmp={new:(a,b)=>(b.created||0)-(a.created||0),old:(a,b)=>(a.created||0)-(b.created||0),stars:(a,b)=>sv(b)-sv(a),ton:(a,b)=>tv(b)-tv(a),gifts:(a,b)=>gc(b)-gc(a),name:(a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ru')};
+ return l.sort(cmp[so]||cmp.new)
 }
-async function ban(id){
+const FL=[['all','Все'],['new','Новые 24ч'],['week','За неделю'],['ban','В бане'],['gift','С подарками'],['rich','Богатые ≥100к ⭐']];
+function setF(f){F=f;shown=50;render()}
+function render(){
+ const now=Date.now(),ss=users.reduce((a,u)=>a+sv(u),0),tt=users.reduce((a,u)=>a+tv(u),0);
+ $('st').innerHTML=[[users.length,'пользователей'],[banned.size,'в бане'],[users.filter(u=>(u.created||0)>now-864e5).length,'новых за 24ч'],[users.filter(u=>(u.created||0)>now-7*864e5).length,'новых за 7 дней'],[fmt(ss),'⭐ всего'],[fmt(Math.round(tt*100)/100),'💎 всего'],[users.filter(u=>gc(u)>0).length,'с подарками'],[users.filter(u=>phOk(u.photo)).length,'с аватаркой']].map(x=>'<div><b>'+x[0]+'</b>'+x[1]+'</div>').join('');
+ $('chips').innerHTML=FL.map(f=>'<button class="'+(F===f[0]?'on':'')+'" onclick="setF(\''+f[0]+'\')">'+f[1]+'</button>').join('');
+ const l=flt(),part=l.slice(0,shown);
+ $('list').innerHTML=(part.map(u=>{const b=banned.has(u.id),r=binfo[u.id]&&binfo[u.id].reason;
+  return '<div class="u'+(b?' bn':'')+'"><div class="av"'+(phOk(u.photo)?' style="background-image:url(\''+u.photo+'\')"':'')+'>'+(phOk(u.photo)?'':esc((u.name||'?')[0]).toUpperCase())+'</div><div class="in" data-i="'+esc(u.id)+'" onclick="info(this.dataset.i)"><div class="nm">'+esc(u.name)+(b?'<i>бан</i>':'')+'</div><div class="s">@'+esc(u.username)+' · '+(u.created?new Date(u.created).toLocaleDateString('ru-RU'):'—')+'</div><div class="s">⭐ '+fmt(sv(u))+' · 💎 '+fmt(tv(u))+(gc(u)?' · 🎁 '+gc(u):'')+'</div>'+(b&&r?'<div class="s" style="color:var(--red)">причина: '+esc(r)+'</div>':'')+'<div class="s id">'+esc(u.id)+'</div></div><div class="ac"><button data-i="'+esc(u.id)+'" onclick="bal(this.dataset.i)">Баланс</button><button data-i="'+esc(u.id)+'" onclick="ban(this.dataset.i)">'+(b?'Разбанить':'Бан')+'</button><button class="d" data-i="'+esc(u.id)+'" onclick="del(this.dataset.i)">Удалить</button></div></div>'}).join('')||'<p class="e">Никого нет</p>')
+  +(l.length>shown?'<div class="row"><button class="btn g" onclick="shown+=50;render()">Показать ещё ('+(l.length-shown)+')</button></div>':'')
+  +(users.length>=LIM?'<p class="hint" style="text-align:center">Показаны первые '+LIM+' пользователей.</p>':'');
+ if(!$('p-bulk').hidden)renderBulk()
+}
+function renderBulk(){const n=flt().filter(u=>u.id!==uid).length;$('bcnt').textContent='Сейчас в списке: '+n+' чел. · фильтр: '+(FL.find(f=>f[0]===F)||[0,'Все'])[1]+($('q').value.trim()?' · поиск «'+$('q').value.trim()+'»':'');const a=$('bk').value,nm=/ban/.test(a);$('bal').style.display=$('ba').style.display=nm?'none':'';$('brl').style.display=$('br').style.display=a==='ban'?'':'none'}
+document.addEventListener('change',e=>{if(e.target.id==='bk')renderBulk()});
+
+/* ---------- карточка пользователя ---------- */
+function info(id){
+ const u=users.find(x=>x.id===id);if(!u)return;di=id;const b=banned.has(id),bi=binfo[id]||{};
+ const g=Array.isArray(u.gifts)?u.gifts.slice(0,40):[];
+ $('dmb').innerHTML='<div class="pf"><div class="av"'+(phOk(u.photo)?' style="background-image:url(\''+u.photo+'\')"':'')+'>'+(phOk(u.photo)?'':esc((u.name||'?')[0]).toUpperCase())+'</div><h2>'+esc(u.name)+(b?' ⛔':'')+'</h2><div class="s" style="white-space:normal">@'+esc(u.username)+'</div></div>'
+ +'<div style="margin-top:10px"><div class="kv"><span>UID</span><b>'+esc(u.id)+'</b></div><div class="kv"><span>Регистрация</span><b>'+dt(u.created)+'</b></div><div class="kv"><span>⭐ Звёзды</span><b>'+fmt(sv(u))+'</b></div><div class="kv"><span>💎 TON</span><b>'+fmt(tv(u))+'</b></div><div class="kv"><span>Контактов и групп</span><b id="dcn">…</b></div>'
+ +(b?'<div class="kv"><span>Бан с</span><b>'+dt(bi.at)+'</b></div>'+(bi.reason?'<div class="kv"><span>Причина</span><b>'+esc(bi.reason)+'</b></div>':''):'')+'</div>'
+ +'<label>🎁 Подарки на витрине: '+gc(u)+'</label><div class="gl">'+(g.length?g.map(q=>'<i'+(q&&q.u?' class="n"':'')+'>'+esc(q&&q.n)+(q&&q.u?' #'+esc(q.num):'')+'</i>').join(''):'<span class="hint">пусто</span>')+'</div>'
+ +'<label>Имя</label><input id="dn" maxlength="30" value="'+esc(u.name)+'"><label>Ник (без @)</label><input id="du" maxlength="20" autocapitalize="off" value="'+esc(u.username)+'"><p class="hint">У собеседников в списке имя обновится после следующего сообщения этого человека.</p>'
+ +'<div class="row"><button class="btn" onclick="saveProf()">Сохранить имя и ник</button></div>'
+ +'<div class="row"><button class="btn g" onclick="closeD();bal(di)">⭐💎 Баланс</button><button class="btn g" onclick="copyId()">Копировать UID</button></div>'
+ +'<div class="row"><button class="btn g" onclick="rmPhoto()"'+(phOk(u.photo)?'':' disabled')+'>Убрать аватарку</button><button class="btn g" onclick="rmGifts()"'+(gc(u)?'':' disabled')+'>Очистить витрину</button></div>'
+ +(b?'':'<label>Причина бана (необязательно)</label><input id="dr" maxlength="200" placeholder="спам, оскорбления…">')
+ +'<div class="row"><button class="btn '+(b?'':'r')+'" onclick="ban(di,'+(b?'undefined':'$(\'dr\').value.trim()')+')">'+(b?'✅ Разбанить':'⛔ Забанить')+'</button><button class="btn g" style="color:var(--red)" onclick="del(di)">Удалить</button></div>'
+ +'<div class="row"><button class="btn g" onclick="closeD()">Закрыть</button></div>';
+ $('dm').classList.add('on');
+ db.collection('users/'+id+'/contacts').get().then(sn=>{if(di===id&&$('dcn'))$('dcn').textContent=sn.size}).catch(()=>{if($('dcn'))$('dcn').textContent='нет доступа'})
+}
+function closeD(){$('dm').classList.remove('on');di=null}
+function copyId(){navigator.clipboard.writeText(di).then(()=>toast('UID скопирован'))}
+async function saveProf(){
+ const u=users.find(x=>x.id===di);if(!u)return;
+ const n=$('dn').value.trim().slice(0,30),nu=$('du').value.trim().replace(/^@/,'').toLowerCase();
+ if(!n){toast('Имя пустое');return}
+ if(!/^[a-z0-9_]{4,20}$/.test(nu)){toast('Ник: 4–20 символов, a-z, 0-9, _');return}
+ try{
+  if(nu!==u.username){
+   await db.runTransaction(async t=>{
+    const r=db.doc('usernames/'+nu),d=await t.get(r),old=u.username?db.doc('usernames/'+u.username):null,o=old?await t.get(old):null;
+    if(d.exists&&d.data().uid!==u.id)throw {code:'taken'};
+    t.set(r,{uid:u.id});t.set(db.doc('users/'+u.id),{name:n,username:nu},{merge:true});
+    if(o&&o.exists&&o.data().uid===u.id)t.delete(old)
+   })
+  }else await db.doc('users/'+u.id).set({name:n},{merge:true});
+  log('Профиль',who(u)+' → '+n+' @'+nu);u.name=n;u.username=nu;render();info(u.id);toast('Сохранено')
+ }catch(e){toast(e.code==='taken'?'Этот ник занят':'Ошибка: '+(e.code||e.message))}
+}
+async function rmPhoto(){const u=users.find(x=>x.id===di);if(!u||!confirm('Убрать аватарку у '+who(u)+'?'))return;
+ try{await db.doc('users/'+u.id).set({photo:firebase.firestore.FieldValue.delete()},{merge:true});delete u.photo;log('Убрана аватарка',who(u));render();info(u.id);toast('Аватарка убрана')}catch(e){toast('Ошибка: '+(e.code||e.message))}}
+async function rmGifts(){const u=users.find(x=>x.id===di);if(!u||!confirm('Очистить витрину подарков у '+who(u)+'? Сами подарки у человека останутся, витрина обновится при его следующем изменении.'))return;
+ try{await db.doc('users/'+u.id).set({gifts:[]},{merge:true});u.gifts=[];log('Очищена витрина',who(u));render();info(u.id);toast('Витрина очищена')}catch(e){toast('Ошибка: '+(e.code||e.message))}}
+
+/* ---------- бан / удаление / баланс ---------- */
+async function ban(id,reason){
  if(id===uid){toast('Себя банить нельзя');return}
- const b=banned.has(id);if(!confirm(b?'Разбанить пользователя?':'Забанить пользователя? Он не сможет писать сообщения.'))return;
- try{if(b){await db.doc('banned/'+id).delete();banned.delete(id)}else{await db.doc('banned/'+id).set({at:Date.now(),by:uid});banned.add(id)}render();toast(b?'Разбанен':'Забанен')}catch(e){toast('Ошибка: '+(e.code||e.message))}
+ const u=users.find(x=>x.id===id),b=banned.has(id);
+ if(b){if(!confirm('Разбанить пользователя?'))return}
+ else if(reason===undefined){reason=prompt('Причина бана (можно оставить пустой):','');if(reason===null)return}
+ try{
+  if(b){await db.doc('banned/'+id).delete();banned.delete(id);delete binfo[id]}
+  else{const d={at:Date.now(),by:uid};if(reason)d.reason=String(reason).slice(0,200);await db.doc('banned/'+id).set(d);banned.add(id);binfo[id]=d}
+  log(b?'Разбан':'Бан',who(u)+(!b&&reason?' · '+reason:''));render();if(di===id)info(id);toast(b?'Разбанен':'Забанен')
+ }catch(e){toast('Ошибка: '+(e.code||e.message))}
 }
 async function del(id){
  if(id===uid){toast('Себя удалять нельзя');return}
  const u=users.find(x=>x.id===id);if(!u||!confirm('Удалить аккаунт @'+u.username+'? Ник освободится.'))return;
- try{const bt=db.batch();bt.delete(db.doc('users/'+id));if(u.username)bt.delete(db.doc('usernames/'+u.username));bt.delete(db.doc('banned/'+id));await bt.commit();users=users.filter(x=>x.id!==id);banned.delete(id);render();toast('Удалён')}catch(e){toast('Ошибка: '+(e.code||e.message))}
+ try{const bt=db.batch();bt.delete(db.doc('users/'+id));if(u.username)bt.delete(db.doc('usernames/'+u.username));bt.delete(db.doc('banned/'+id));await bt.commit();
+  users=users.filter(x=>x.id!==id);banned.delete(id);delete binfo[id];log('Удалён аккаунт',who(u));closeD();render();toast('Удалён')}catch(e){toast('Ошибка: '+(e.code||e.message))}
 }
-const fmt=n=>Number(n).toLocaleString('ru-RU');
-let cb=null;
-function bal(id){const u=users.find(x=>x.id===id);if(!u)return;cb=id;$('mt').textContent='Баланс: '+u.name+' @'+u.username;$('ms').value=u.stars==null?1000:u.stars;$('mn').value=u.ton==null?50:u.ton;$('m').classList.add('on')}
+function bal(id){const u=users.find(x=>x.id===id);if(!u)return;cb=id;$('mt').textContent='Баланс: '+u.name+' @'+u.username;$('ms').value=sv(u);$('mn').value=tv(u);$('m').classList.add('on')}
 function closeM(){$('m').classList.remove('on')}
 function addQ(f,n){$(f).value=(Number($(f).value)||0)+n}
 async function saveBal(){
  const s=Number($('ms').value),t=Number($('mn').value);
  if(!isFinite(s)||!isFinite(t)||s<0||t<0||s>1e12||t>1e12){toast('Неверное число');return}
- try{await db.doc('users/'+cb).set({stars:Math.round(s),ton:t},{merge:true});const u=users.find(x=>x.id===cb);u.stars=Math.round(s);u.ton=t;closeM();render();toast('Баланс обновлён')}catch(e){toast('Ошибка: '+(e.code||e.message))}
+ try{await db.doc('users/'+cb).set({stars:Math.round(s),ton:t},{merge:true});const u=users.find(x=>x.id===cb);log('Баланс',who(u)+': ⭐'+fmt(sv(u))+'→'+fmt(Math.round(s))+', 💎'+fmt(tv(u))+'→'+fmt(t));u.stars=Math.round(s);u.ton=t;closeM();render();toast('Баланс обновлён')}catch(e){toast('Ошибка: '+(e.code||e.message))}
 }
+
+/* ---------- массовые действия ---------- */
+async function bulk(){
+ const l=flt().filter(u=>u.id!==uid);if(!l.length){toast('Список пуст');return}
+ const a=$('bk').value,v=Number($('ba').value),nm=!/ban/.test(a),reason=$('br').value.trim().slice(0,200);
+ if(nm&&(!isFinite(v)||v<0||v>1e12||$('ba').value==='')){toast('Введи число');return}
+ const names={as:'Начислить ⭐ '+fmt(v),ss:'Установить ⭐ '+fmt(v),at:'Начислить 💎 '+fmt(v),st:'Установить 💎 '+fmt(v),ban:'Забанить',unban:'Разбанить'};
+ if(!confirm(names[a]+' — '+l.length+' пользователям?'))return;
+ let done=0;
+ try{
+  for(let i=0;i<l.length;i+=400){
+   const part=l.slice(i,i+400),bt=db.batch(),ops=[];
+   part.forEach(u=>{
+    if(a==='as'||a==='ss'){const x=Math.round(a==='as'?sv(u)+v:v);bt.set(db.doc('users/'+u.id),{stars:x},{merge:true});ops.push(()=>{u.stars=x})}
+    else if(a==='at'||a==='st'){const x=Math.round((a==='at'?tv(u)+v:v)*1e6)/1e6;bt.set(db.doc('users/'+u.id),{ton:x},{merge:true});ops.push(()=>{u.ton=x})}
+    else if(a==='ban'){if(!banned.has(u.id)){const d={at:Date.now(),by:uid};if(reason)d.reason=reason;bt.set(db.doc('banned/'+u.id),d);ops.push(()=>{banned.add(u.id);binfo[u.id]=d})}}
+    else{if(banned.has(u.id)){bt.delete(db.doc('banned/'+u.id));ops.push(()=>{banned.delete(u.id);delete binfo[u.id]})}}
+   });
+   if(ops.length){await bt.commit();ops.forEach(f=>f())}done+=part.length
+  }
+  log('Массово',names[a]+' · '+done+' чел.'+(F!=='all'?' · фильтр '+F:''));render();toast('Готово: '+done+' чел.')
+ }catch(e){render();toast('Ошибка после '+done+' чел.: '+(e.code||e.message))}
+}
+
+/* ---------- экспорт ---------- */
+function exportCsv(){
+ const q=v=>{v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const rows=[['uid','username','name','registered','stars','ton','gifts','banned','ban_reason']].concat(flt().map(u=>[u.id,u.username,u.name,u.created?new Date(u.created).toISOString():'',sv(u),tv(u),gc(u),banned.has(u.id)?1:0,(binfo[u.id]||{}).reason||'']));
+ const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='users-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+ log('Экспорт CSV',rows.length-1+' строк');toast('Скачано: '+(rows.length-1)+' строк')
+}
+
+/* ---------- чистка базы ---------- */
+let SC=null;
+async function scan(){
+ $('cres').innerHTML='<div class="box">Проверяю…</div>';
+ try{
+  const [un,bn]=await Promise.all([db.collection('usernames').limit(5000).get(),db.collection('banned').get()]);
+  const ids=new Set(users.map(u=>u.id)),map={};un.docs.forEach(d=>map[d.id]=(d.data()||{}).uid);
+  const full=users.length>=LIM;
+  SC={full:full,orphN:un.docs.filter(d=>!ids.has((d.data()||{}).uid)).map(d=>d.id),orphB:bn.docs.filter(d=>!ids.has(d.id)).map(d=>d.id),broken:users.filter(u=>u.username&&map[u.username]!==u.id).map(u=>u.id),noName:users.filter(u=>!u.name||!u.username).map(u=>u.id)};
+  const blk=(t,n,btn,hint)=>'<div class="box"><h3>'+t+': '+n+'</h3>'+(hint?'<p class="hint">'+hint+'</p>':'')+(n&&btn?'<div class="row">'+btn+'</div>':'')+'</div>';
+  $('cres').innerHTML=(full?'<div class="box"><p>Пользователей больше '+LIM+', удаление «сирот» отключено, чтобы не удалить лишнее.</p></div>':'')
+   +blk('Ники без владельца',SC.orphN.length,full?'':'<button class="btn r" onclick="fixOrphN()">Освободить ники</button>','Записи в usernames, чей пользователь уже удалён: ник занят зря.')
+   +blk('Баны удалённых аккаунтов',SC.orphB.length,full?'':'<button class="btn r" onclick="fixOrphB()">Удалить баны</button>')
+   +blk('Битая запись ника',SC.broken.length,'<button class="btn" onclick="fixBroken()">Починить</button>','У аккаунта есть ник, но запись usernames/ник отсутствует или ведёт к другому UID. Починка создаёт её, если ник свободен.')
+   +blk('Без имени или ника',SC.noName.length,'<button class="btn g" onclick="showNoName()">Показать в списке</button>','Недорегистрированные аккаунты.');
+  log('Проверка базы','сирот ников '+SC.orphN.length+', банов '+SC.orphB.length+', битых '+SC.broken.length)
+ }catch(e){$('cres').innerHTML='<div class="box">Ошибка: '+esc(e.code||e.message)+'</div>'}
+}
+async function batchDel(paths){for(let i=0;i<paths.length;i+=400){const bt=db.batch();paths.slice(i,i+400).forEach(p=>bt.delete(db.doc(p)));await bt.commit()}}
+async function fixOrphN(){if(!SC||!confirm('Освободить '+SC.orphN.length+' ников?'))return;try{await batchDel(SC.orphN.map(x=>'usernames/'+x));log('Освобождены ники',SC.orphN.length);toast('Готово');scan()}catch(e){toast('Ошибка: '+(e.code||e.message))}}
+async function fixOrphB(){if(!SC||!confirm('Удалить '+SC.orphB.length+' банов?'))return;try{await batchDel(SC.orphB.map(x=>'banned/'+x));log('Удалены баны удалённых',SC.orphB.length);toast('Готово');load().then(scan)}catch(e){toast('Ошибка: '+(e.code||e.message))}}
+async function fixBroken(){
+ if(!SC)return;let ok=0,skip=0;
+ for(const id of SC.broken){const u=users.find(x=>x.id===id);if(!u)continue;
+  try{await db.runTransaction(async t=>{const r=db.doc('usernames/'+u.username),d=await t.get(r);if(d.exists&&d.data().uid!==u.id)throw {code:'busy'};t.set(r,{uid:u.id})});ok++}catch(e){skip++}}
+ log('Починка ников','создано '+ok+', пропущено '+skip);toast('Починено: '+ok+(skip?' · занято другим: '+skip:''));scan()
+}
+function showNoName(){F='all';$('q').value='';tab('users');const ids=new Set(SC.noName);const orig=users.slice();$('list').innerHTML='';users=orig;$('q').value='';shown=999;render();const l=$('list');const rows=[...l.querySelectorAll('.u')].filter(r=>ids.has(r.querySelector('.in').dataset.i));l.innerHTML='';rows.forEach(r=>l.appendChild(r));if(!rows.length)l.innerHTML='<p class="e">Никого нет</p>'}
+
+/* ---------- журнал ---------- */
+function renderLog(){let L=[];try{L=JSON.parse(localStorage.getItem('adm_log')||'[]')}catch(e){}$('lgl').innerHTML=L.length?L.map(x=>'<div class="lg">'+esc(x.a)+(x.x?' — '+esc(x.x):'')+'<span>'+dt(x.t)+'</span></div>').join(''):'<p class="e">Пока пусто</p>'}
+function clearLog(){if(!confirm('Очистить журнал?'))return;try{localStorage.removeItem('adm_log')}catch(e){}renderLog()}
 load();
 </script></body></html>
