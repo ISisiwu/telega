@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Админ-панель</title>
+<style>
+:root{--bg:#0e1621;--card:#17212b;--bar:#242f3d;--txt:#f5f5f5;--sub:#8a9bab;--acc:#2aabee;--red:#e5484d;color-scheme:dark}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--txt);font:16px -apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-bottom:30px}
+header{background:var(--bar);padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:2}
+header h1{font-size:19px;flex:1}.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:14px;cursor:pointer}
+.btn.g{background:var(--card);color:var(--txt)}.wrap{max-width:720px;margin:auto;padding:12px}
+.box{background:var(--card);border-radius:14px;padding:16px;margin:12px 0;line-height:1.5}
+.box code{background:var(--bar);padding:2px 6px;border-radius:6px;word-break:break-all;display:inline-block}
+#st{display:flex;gap:10px}#st div{flex:1;background:var(--card);border-radius:14px;padding:14px;text-align:center;color:var(--sub);font-size:13px}#st b{display:block;font-size:26px;color:var(--txt)}
+#q{width:100%;background:var(--card);border:0;border-radius:12px;padding:12px 14px;color:var(--txt);font-size:16px;margin:12px 0;outline:0}
+.u{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px}
+.u.bn{outline:1px solid var(--red)}.av{width:44px;height:44px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-weight:600;flex:none}
+.in{flex:1;min-width:0}.nm{font-weight:600}.nm i{background:var(--red);font-style:normal;font-size:11px;border-radius:8px;padding:1px 6px;margin-left:4px}
+.s{color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.id{font-size:11px}
+.ac{display:flex;flex-direction:column;gap:6px}.ac button{background:var(--bar);color:var(--txt);border:0;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}.ac .d{color:var(--red)}
+.e{text-align:center;color:var(--sub);padding:30px}#t{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:18px;opacity:0;transition:.25s;pointer-events:none}#t.on{opacity:1}
+.m{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:5}.m.on{display:flex}.mb{background:var(--card);border-radius:16px;padding:18px;width:min(92%,380px)}.mb h2{font-size:18px}.mb label{display:block;color:var(--sub);font-size:13px;margin-top:12px}.mb input{width:100%;background:var(--bar);border:0;border-radius:10px;padding:10px;color:var(--txt);font-size:16px;margin-top:4px;outline:0}.qk{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.qk button{background:var(--bar);color:var(--txt);border:0;border-radius:8px;padding:6px 10px;cursor:pointer}.row{display:flex;gap:8px;margin-top:16px}.row .btn{flex:1}
+</style></head><body>
+<header><h1>🛡 Админ-панель</h1><button class="btn g" onclick="load()">Обновить</button></header>
+<div class="wrap"><div class="box" id="msg">Загрузка…</div>
+<div id="main" hidden><div id="st"></div><input id="q" placeholder="Поиск: имя, @ник или UID" oninput="render()"><div id="list"></div></div></div>
+<div class="m" id="m" onclick="if(event.target===this)closeM()"><div class="mb"><h2 id="mt"></h2>
+<label>⭐ Звёзды</label><input id="ms" type="number" min="0"><div class="qk"><button onclick="addQ('ms',1000)">+1 000</button><button onclick="addQ('ms',10000)">+10 000</button><button onclick="addQ('ms',100000)">+100 000</button></div>
+<label>💎 TON</label><input id="mn" type="number" min="0" step="any"><div class="qk"><button onclick="addQ('mn',10)">+10</button><button onclick="addQ('mn',100)">+100</button></div>
+<div class="row"><button class="btn g" onclick="closeM()">Отмена</button><button class="btn" onclick="saveBal()">Сохранить</button></div></div></div>
+<div id="t"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const FBC={apiKey:"AIzaSyBe2RnW-yMYyMLnu4mcYPZbl2olziEj0oA",authDomain:"telega-6024e.firebaseapp.com",projectId:"telega-6024e",storageBucket:"telega-6024e.firebasestorage.app",messagingSenderId:"131672769150",appId:"1:131672769150:web:dd6a296117f596f1e0ce2f"};
+let db,uid,users=[],banned=new Set();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('t');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
+function deny(extra){$('main').hidden=true;$('msg').hidden=false;$('msg').innerHTML=(extra?'<p>'+esc(extra)+'</p>':'')+'<p><b>Нет доступа.</b> Твой UID:</p><p><code id="myuid">'+esc(uid||'—')+'</code></p><p>Открой <code>firestore.rules</code>, вставь этот UID вместо <code>ВСТАВЬ_СВОЙ_UID</code>, опубликуй правила в Firebase Console (Firestore → Rules) и обнови страницу.</p><button class="btn" onclick="navigator.clipboard.writeText(uid).then(()=>toast(\'UID скопирован\'))">Скопировать UID</button>'}
+async function load(){
+ try{
+  if(!db){firebase.initializeApp(FBC);db=firebase.firestore();await firebase.auth().signInAnonymously();uid=firebase.auth().currentUser.uid}
+  const [us,bs]=await Promise.all([db.collection('users').limit(500).get(),db.collection('banned').get()]);
+  users=us.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.created||0)-(a.created||0));
+  banned=new Set(bs.docs.map(d=>d.id));
+  $('msg').hidden=true;$('main').hidden=false;render()
+ }catch(e){deny(e.code==='permission-denied'?'':'Ошибка: '+(e.code||e.message))}
+}
+function render(){
+ const q=$('q').value.trim().toLowerCase();
+ const l=users.filter(u=>!q||((u.name||'')+' '+(u.username||'')+' '+u.id).toLowerCase().includes(q));
+ $('st').innerHTML='<div><b>'+users.length+'</b>пользователей</div><div><b>'+banned.size+'</b>в бане</div>';
+ $('list').innerHTML=l.map(u=>{const b=banned.has(u.id);return '<div class="u'+(b?' bn':'')+'"><div class="av">'+esc((u.name||'?')[0]).toUpperCase()+'</div><div class="in"><div class="nm">'+esc(u.name)+(b?'<i>бан</i>':'')+'</div><div class="s">@'+esc(u.username)+' · '+(u.created?new Date(u.created).toLocaleDateString('ru-RU'):'—')+'</div><div class="s">⭐ '+fmt(u.stars==null?1000:u.stars)+' · 💎 '+fmt(u.ton==null?50:u.ton)+'</div><div class="s id">'+esc(u.id)+'</div></div><div class="ac"><button onclick="bal(\''+u.id+'\')">Баланс</button><button onclick="ban(\''+u.id+'\')">'+(b?'Разбанить':'Бан')+'</button><button class="d" onclick="del(\''+u.id+'\')">Удалить</button></div></div>'}).join('')||'<p class="e">Никого нет</p>'
+}
+async function ban(id){
+ if(id===uid){toast('Себя банить нельзя');return}
+ const b=banned.has(id);if(!confirm(b?'Разбанить пользователя?':'Забанить пользователя? Он не сможет писать сообщения.'))return;
+ try{if(b){await db.doc('banned/'+id).delete();banned.delete(id)}else{await db.doc('banned/'+id).set({at:Date.now(),by:uid});banned.add(id)}render();toast(b?'Разбанен':'Забанен')}catch(e){toast('Ошибка: '+(e.code||e.message))}
+}
+async function del(id){
+ if(id===uid){toast('Себя удалять нельзя');return}
+ const u=users.find(x=>x.id===id);if(!u||!confirm('Удалить аккаунт @'+u.username+'? Ник освободится.'))return;
+ try{const bt=db.batch();bt.delete(db.doc('users/'+id));if(u.username)bt.delete(db.doc('usernames/'+u.username));bt.delete(db.doc('banned/'+id));await bt.commit();users=users.filter(x=>x.id!==id);banned.delete(id);render();toast('Удалён')}catch(e){toast('Ошибка: '+(e.code||e.message))}
+}
+const fmt=n=>Number(n).toLocaleString('ru-RU');
+let cb=null;
+function bal(id){const u=users.find(x=>x.id===id);if(!u)return;cb=id;$('mt').textContent='Баланс: '+u.name+' @'+u.username;$('ms').value=u.stars==null?1000:u.stars;$('mn').value=u.ton==null?50:u.ton;$('m').classList.add('on')}
+function closeM(){$('m').classList.remove('on')}
+function addQ(f,n){$(f).value=(Number($(f).value)||0)+n}
+async function saveBal(){
+ const s=Number($('ms').value),t=Number($('mn').value);
+ if(!isFinite(s)||!isFinite(t)||s<0||t<0||s>1e12||t>1e12){toast('Неверное число');return}
+ try{await db.doc('users/'+cb).set({stars:Math.round(s),ton:t},{merge:true});const u=users.find(x=>x.id===cb);u.stars=Math.round(s);u.ton=t;closeM();render();toast('Баланс обновлён')}catch(e){toast('Ошибка: '+(e.code||e.message))}
+}
+load();
+</script></body></html>
