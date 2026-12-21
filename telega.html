@@ -1174,4 +1174,30 @@ startOnline();
 })();
 </script>
 
+
+<style id="hg-badge-css">
+  .tg-prem-badge {
+    display: inline-flex !important; align-items: center; justify-content: center;
+    margin-left: 7px; padding: 2px 7px; border-radius: 10px;
+    font-size: 14px; line-height: 1.2; font-weight: 700; vertical-align: middle;
+    background: linear-gradient(135deg, rgba(168,85,247,0.35), rgba(59,130,246,0.35));
+    border: 1px solid rgba(168,85,247,0.55); color: #fff; cursor: pointer;
+  }
+</style>
+<script>
+setInterval(() => {
+  const nm = document.getElementById("tg-pr-nm");
+  if(!nm) return;
+  let b = nm.querySelector(".tg-prem-badge");
+  if(!b) {
+    b = document.createElement("span");
+    b.className = "tg-prem-badge";
+    b.onclick = e => { e.stopPropagation(); if(window.openStatusPicker) window.openStatusPicker(); };
+    nm.appendChild(b);
+  }
+  const cur = localStorage.getItem("hg_p_ico") || "✦";
+  if(b.textContent !== cur) b.textContent = cur;
+}, 300);
+</script>
+
 </body></html>
