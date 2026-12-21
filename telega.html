@@ -854,4 +854,35 @@ startOnline();
 })();
 </script>
 
+
+<style id="tg-peer-v2">
+  #v-peer { background: radial-gradient(circle at 50% 8%, rgba(46,166,255,0.22) 0%, #0e1621 44%) !important; }
+  #v-peer .top { background: transparent !important; border: 0 !important; }
+  #v-peer .card { background: rgba(23, 33, 43, 0.85) !important; border-radius: 16px !important; border: 1px solid rgba(255,255,255,0.05) !important; }
+  #v-peer .card:first-of-type { background: transparent !important; border: 0 !important; box-shadow: none !important; padding-top: 0 !important; }
+  #v-peer .av { width: 88px !important; height: 88px !important; font-size: 34px !important; box-shadow: 0 8px 28px rgba(46,166,255,0.3) !important; border: 2px solid rgba(255,255,255,0.14); }
+  #v-peer .btn, #v-peer button:not(.ib):not(.g) {
+    background: rgba(255,255,255,0.08) !important; border: 1px solid rgba(255,255,255,0.07) !important;
+    border-radius: 14px !important; color: #fff !important; backdrop-filter: blur(10px);
+    transition: transform 0.12s, background 0.15s;
+  }
+  #v-peer .btn:active, #v-peer button:not(.ib):not(.g):active { transform: scale(0.95); background: rgba(46,166,255,0.25) !important; }
+</style>
+<script id="tg-peer-v2-js">
+(function(){
+  const peer = document.getElementById("v-peer");
+  if(!peer) return;
+  new MutationObserver(() => {
+    peer.querySelectorAll("div, span, p, small").forEach(el => {
+      if(el.children.length === 0 && el.textContent.includes("в Telegram с —")) {
+        el.textContent = "был(а) недавно";
+        el.style.color = "#2ea6ff";
+      } else if(el.children.length === 0 && el.textContent.includes("Telegram")) {
+        el.textContent = el.textContent.replace(/Telegram/g, "HimeGram");
+      }
+    });
+  }).observe(peer, {childList:true, subtree:true, characterData:true});
+})();
+</script>
+
 </body></html>
