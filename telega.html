@@ -841,7 +841,7 @@ startOnline();
     const nm = document.getElementById("tg-pr-nm");
     if(nm && nm.textContent.trim()) document.getElementById("tg-bc-holder").textContent = nm.textContent.trim();
   }
-  setInterval(syncCard, 800);
+  setInterval(()=>{syncCard();const ps=document.getElementById("tg-p-stars");if(ps&&typeof bal!=="undefined")ps.textContent="⭐ "+bal+" ›";}, 500);
 
   pill.onclick = () => { syncCard(); cv.style.display = "flex"; };
   document.getElementById("tg-cv-back").onclick = () => { cv.style.display = "none"; };
