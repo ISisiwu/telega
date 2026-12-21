@@ -762,7 +762,7 @@ startOnline();
     const inps = editWrap.querySelectorAll('input[type="text"], input:not([type])');
     if(inps[0] && inps[0].value) document.getElementById("tg-pr-nm").textContent = inps[0].value;
     if(inps[1] && inps[1].value) document.getElementById("tg-un-v").textContent = "@" + inps[1].value.replace(/^@/,"");
-    if(typeof bal!=="undefined") document.getElementById("tg-p-bal").textContent = "Баланс: ⭐ " + bal + " ›";
+    
   }, 600);
 })();
 </script>
