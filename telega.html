@@ -886,4 +886,127 @@ startOnline();
 </script>
 
 <div style="text-align:center;font-size:11px;color:#6c7d8e;padding:12px 16px 84px">HimeGram Web · Независимый фанатский мессенджер, не связанный с Telegram</div>
+
+<style id="tg-gpay-css">
+  .tg-cv-acts { display: flex; gap: 10px; width: 100%; max-width: 340px; }
+  .tg-cv-acts button { flex: 1; padding: 14px 10px; border-radius: 22px; border: 0; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .tg-cv-send { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.15) !important; backdrop-filter: blur(10px); }
+  .tg-bc-chip { cursor: pointer; transition: transform 0.15s; }
+  .tg-bc-chip:active { transform: scale(0.9); }
+  #tg-gmodal {
+    position: fixed; inset: 0; z-index: 980; background: rgba(0,0,0,0.72); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .tg-gm-box {
+    width: 100%; max-width: 330px; background: #17212b; border-radius: 22px; padding: 20px;
+    border: 1px solid rgba(255,255,255,0.1); text-align: center; color: #fff;
+  }
+  .tg-gm-inp {
+    width: 100%; box-sizing: border-box; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 12px 14px; color: #fff; font-size: 15px; margin-top: 10px; outline: none;
+  }
+</style>
+
+<div id="tg-gmodal">
+  <div class="tg-gm-box" id="tg-gm-body"></div>
+</div>
+
+<script id="tg-gpay-js">
+(function(){
+  const RATE = 0.25; // Курс: 1 GRAM = $0.25
+  const cv = document.getElementById("tg-card-view");
+  const chip = document.querySelector(".tg-bc-chip");
+  const goBtn = document.getElementById("tg-cv-go");
+  const modal = document.getElementById("tg-gmodal");
+  const mBody = document.getElementById("tg-gm-body");
+  if(!cv || !goBtn) return;
+
+  // Заменяем 1 кнопку внизу на 2: "Перевести GRAM" и "Мои Деньги"
+  const row = document.createElement("div"); row.className = "tg-cv-acts";
+  const sendBtn = document.createElement("button"); sendBtn.className = "tg-cv-send"; sendBtn.textContent = "↗ Перевести GRAM";
+  goBtn.textContent = "Мои Деньги"; goBtn.style.maxWidth = "none";
+  goBtn.replaceWith(row); row.append(sendBtn, goBtn);
+
+  // Реальный баланс GRAM из переменной ton + курс $0.25
+  setInterval(() => {
+    const val = (typeof ton !== "undefined") ? Number(ton) : 50;
+    const vEl = document.getElementById("tg-bc-val");
+    const uEl = document.getElementById("tg-bc-usd");
+    const pEl = document.getElementById("tg-p-bal");
+    if(vEl) vEl.textContent = "💎 " + val + " GRAM";
+    if(uEl) uEl.textContent = "$" + (val * RATE).toFixed(2) + "  (1 GRAM = $" + RATE + ")";
+    if(pEl) pEl.textContent = "Баланс: 💎 " + val + " GRAM ›";
+  }, 400);
+
+  // Генератор визуального QR-кода для получения GRAM
+  function makeQR(seed) {
+    let h = 0; for(let i=0;i<seed.length;i++) h = (h*31 + seed.charCodeAt(i))|0;
+    let cells = "";
+    for(let r=0; r<9; r++) for(let c=0; c<9; c++) {
+      const corner = (r<3&&c<3)||(r<3&&c>5)||(r>5&&c<3);
+      const on = corner || (((h >> ((r*9+c)%24)) ^ (r*7+c*13)) & 1);
+      cells += `<div style="background:${on?'#0e1621':'#fff'};border-radius:2px"></div>`;
+    }
+    return `<div style="width:150px;height:150px;margin:14px auto;padding:10px;background:#fff;border-radius:16px;display:grid;grid-template-columns:repeat(9,1fr);gap:2px">${cells}</div>`;
+  }
+
+  // Нажатие на значок QR на карте -> показать мой QR для получения GRAM
+  if(chip) chip.onclick = () => {
+    const un = (document.getElementById("tg-un-v")?.textContent || "@user").trim();
+    const code = "GRAM:" + un.replace(/^@/,"");
+    mBody.innerHTML = `
+      <div style="font-size:17px;font-weight:700">Ваш QR-код GRAM</div>
+      <div style="font-size:12px;color:#8294a5;margin-top:4px">Покажите его или отправьте код другу</div>
+      ${makeQR(code)}
+      <div style="background:rgba(255,255,255,.07);padding:8px;border-radius:10px;font-family:monospace;font-size:14px;color:#2ea6ff">${code}</div>
+      <button class="tg-cv-btn" style="margin-top:14px" id="tg-qr-cp">Скопировать код</button>
+    `;
+    modal.style.display = "flex";
+    document.getElementById("tg-qr-cp").onclick = () => {
+      if(navigator.clipboard) navigator.clipboard.writeText(code);
+      modal.style.display = "none";
+      if(typeof toast==="function") toast("QR-адрес скопирован: " + code);
+    };
+  };
+
+  // Нажатие на "Перевести GRAM"
+  sendBtn.onclick = () => {
+    const curBal = (typeof ton !== "undefined") ? Number(ton) : 50;
+    mBody.innerHTML = `
+      <div style="font-size:17px;font-weight:700">Перевод 💎 GRAM</div>
+      <div style="font-size:12px;color:#8294a5;margin-top:3px">Доступно: ${curBal} GRAM ($${(curBal*RATE).toFixed(2)})</div>
+      <input class="tg-gm-inp" id="tg-to-u" placeholder="@username или код GRAM:user">
+      <input class="tg-gm-inp" id="tg-to-amt" type="number" placeholder="Сумма в GRAM (например, 10)">
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button style="flex:1;padding:12px;border-radius:14px;border:0;background:rgba(255,255,255,.1);color:#fff;font-weight:600" onclick="document.getElementById('tg-gmodal').style.display='none'">Отмена</button>
+        <button style="flex:1;padding:12px;border-radius:14px;border:0;background:#2ea6ff;color:#fff;font-weight:700" id="tg-do-send">Отправить</button>
+      </div>
+    `;
+    modal.style.display = "flex";
+    document.getElementById("tg-do-send").onclick = async () => {
+      const rawTo = document.getElementById("tg-to-u").value.trim().replace(/^GRAM:/i,"").replace(/^@/,"").toLowerCase();
+      const amt = parseFloat(document.getElementById("tg-to-amt").value);
+      if(!rawTo || !amt || amt <= 0) { if(typeof toast==="function") toast("Укажи получателя и сумму"); return; }
+      if(typeof ton !== "undefined" && amt > ton) { if(typeof toast==="function") toast("Недостаточно GRAM"); return; }
+      try {
+        if(typeof db !== "undefined") {
+          const snap = await db.collection("users").where("username", "==", rawTo).get();
+          if(snap.empty) { if(typeof toast==="function") toast("Пользователь @" + rawTo + " не найден"); return; }
+          const doc = snap.docs[0];
+          const oldT = Number(doc.data().ton || 0);
+          await doc.ref.update({ ton: oldT + amt });
+        }
+        if(typeof ton !== "undefined") { ton = Number((ton - amt).toFixed(2)); if(typeof upd==="function") upd(); }
+        modal.style.display = "none";
+        if(typeof toast==="function") toast("Отправлено 💎 " + amt + " GRAM пользователю @" + rawTo);
+      } catch(e) {
+        if(typeof toast==="function") toast("Ошибка перевода: " + e.message);
+      }
+    };
+  };
+
+  modal.onclick = e => { if(e.target === modal) modal.style.display = "none"; };
+})();
+</script>
+
 </body></html>
