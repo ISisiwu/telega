@@ -848,7 +848,7 @@ startOnline();
   document.getElementById("tg-cv-go").onclick = () => {
     cv.style.display = "none";
     const rows = Array.from(document.querySelectorAll("#v-set .row, .row"));
-    const r = rows.find(x => x.innerText.includes("Мои TON"));
+    const r = rows.find(x => x.innerText.includes("Деньги"));
     if(r) r.click(); else if(typeof show === "function") show("ton");
   };
 })();
