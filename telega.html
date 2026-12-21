@@ -693,4 +693,79 @@ startOnline();
 </script>
 
 <script>setInterval(()=>{document.querySelectorAll(".g[data-sym]").forEach(b=>{if(b.dataset.sym&&!b.querySelector(".nft-pat")){const d=document.createElement("div");d.className="pat";d.style.cssText="position:absolute;inset:0;pointer-events:none;opacity:.85";d.innerHTML=(typeof symPat==="function")?symPat(b.dataset.symn||"",b.dataset.sym,.38):"";b.style.position="relative";b.style.overflow="hidden";b.prepend(d);}})},500)</script>
+
+<style id="tg-prof-v2">
+  #v-prof { background: radial-gradient(circle at 50% 8%, rgba(46,166,255,0.22) 0%, #0e1621 44%) !important; }
+  #v-prof .top { background: transparent !important; border: 0 !important; justify-content: space-between; }
+  #v-prof .top h1 { display: none; }
+  .tg-pr-hero { display: flex; flex-direction: column; align-items: center; padding: 4px 16px 12px; }
+  .tg-pr-name { font-size: 22px; font-weight: 700; color: #fff; margin-top: 10px; }
+  .tg-pr-st { font-size: 13px; color: #2ea6ff; margin-top: 3px; }
+  .tg-pr-btns { display: flex; gap: 8px; width: 100%; margin-top: 14px; }
+  .tg-pr-b { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 10px 4px; text-align: center; color: #fff; font-size: 12px; font-weight: 500; cursor: pointer; backdrop-filter: blur(10px); }
+  .tg-pr-b:active { transform: scale(0.95); background: rgba(255,255,255,0.14); }
+  .tg-pr-b b { display: block; font-size: 18px; margin-bottom: 3px; }
+  .tg-pr-pill { margin-top: 10px; background: rgba(255,255,255,0.07); border-radius: 18px; padding: 6px 14px; font-size: 12px; color: #d8e4f0; cursor: pointer; border: 1px solid rgba(255,255,255,0.05); }
+  .tg-pr-card { background: rgba(23, 33, 43, 0.85); border-radius: 16px; margin: 4px 14px 14px; padding: 4px 16px; border: 1px solid rgba(255,255,255,0.05); }
+  .tg-pr-item { padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; }
+  .tg-pr-item:last-child { border-bottom: 0; }
+  .tg-pr-item div { font-size: 15px; color: #fff; white-space: pre-wrap; }
+  .tg-pr-item small { font-size: 12px; color: #7e90a2; }
+</style>
+<script id="tg-prof-v2-js">
+(function(){
+  const prof = document.getElementById("v-prof");
+  if(!prof) return;
+  const top = prof.querySelector(".top");
+  const hero = document.createElement("div"); hero.className = "tg-pr-hero";
+  hero.innerHTML = `
+    <div id="tg-pr-av-slot"></div>
+    <div class="tg-pr-name" id="tg-pr-nm">Профиль</div>
+    <div class="tg-pr-st">в сети</div>
+    <div class="tg-pr-btns">
+      <div class="tg-pr-b" id="tg-b-ph"><b>📷</b>Выбрать фото</div>
+      <div class="tg-pr-b" id="tg-b-ed"><b>✏️</b>Изменить</div>
+      <div class="tg-pr-b" onclick="show('v-set')"><b>⚙️</b>Настройки</div>
+    </div>
+    <div class="tg-pr-pill" id="tg-p-bal" onclick="show('v-stars')">Баланс: ⭐ 0 ›</div>
+  `;
+  const card = document.createElement("div"); card.className = "tg-pr-card";
+  card.innerHTML = `
+    <div class="tg-pr-item" id="tg-ed-bio"><div id="tg-bio-v">Нажми, чтобы добавить описание</div><small>О себе</small></div>
+    <div class="tg-pr-item" id="tg-ed-un"><div id="tg-un-v">@username</div><small>Имя пользователя</small></div>
+  `;
+  const editWrap = document.createElement("div"); editWrap.id = "tg-edit-box";
+  editWrap.style.cssText = "display:none;margin:0 14px 12px;padding:12px;background:rgba(23,33,43,.95);border-radius:16px;border:1px solid rgba(46,166,255,.3)";
+  if(top){
+    while(top.nextSibling && !top.nextSibling.id?.includes("inv") && !top.nextSibling.className?.includes("grid")){
+      const nxt = top.nextSibling;
+      if(nxt.nodeType===1 && (nxt.querySelector("input") || nxt.tagName==="BUTTON" || nxt.classList?.contains("av"))){
+        if(nxt.classList?.contains("av")) hero.querySelector("#tg-pr-av-slot").appendChild(nxt);
+        else editWrap.appendChild(nxt);
+      } else { nxt.remove(); }
+    }
+    top.after(hero, card, editWrap);
+  }
+  const av = prof.querySelector(".av"); if(av) hero.querySelector("#tg-pr-av-slot").appendChild(av);
+  document.getElementById("tg-b-ph").onclick = () => { const f = prof.querySelector('input[type="file"]'); if(f) f.click(); else if(av) av.click(); };
+  document.getElementById("tg-b-ed").onclick = () => { editWrap.style.display = editWrap.style.display==="none"?"block":"none"; };
+  document.getElementById("tg-ed-un").onclick = () => { editWrap.style.display = "block"; };
+
+  const bioEl = document.getElementById("tg-bio-v");
+  if(localStorage.getItem("tg_bio")) bioEl.textContent = localStorage.getItem("tg_bio");
+  document.getElementById("tg-ed-bio").onclick = () => {
+    const v = prompt("Описание профиля (О себе):", localStorage.getItem("tg_bio")||"");
+    if(v!==null){ localStorage.setItem("tg_bio", v.trim()); bioEl.textContent = v.trim() || "Нажми, чтобы добавить описание"; }
+  };
+
+  setInterval(() => {
+    const inps = editWrap.querySelectorAll('input[type="text"], input:not([type])');
+    if(inps[0] && inps[0].value) document.getElementById("tg-pr-nm").textContent = inps[0].value;
+    if(inps[1] && inps[1].value) document.getElementById("tg-un-v").textContent = "@" + inps[1].value.replace(/^@/,"");
+    const st = document.querySelector("#v-stars .pill, #v-list .pill");
+    if(st) document.getElementById("tg-p-bal").textContent = "Баланс: " + st.textContent.trim() + " ›";
+  }, 600);
+})();
+</script>
+
 </body></html>
