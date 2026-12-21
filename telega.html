@@ -279,7 +279,7 @@ const SG=[
  ['🌐','#a45be8','Язык','русский',stub('Язык')]]},
  {i:[['✨','#8a5cf5','HimeGram Premium','',stub('HimeGram Premium')],
  ['⭐','#f5a623','Звёзды HimeGram','',()=>openStarsV('set'),1],
- ['💎','#2a9df4','Мои TON','',openTon],
+ ['💎','#2a9df4','Деньги','',openTon],
  ['🖼','#ee7aae','Мои подарки','',openInv],
  ['🐹','#f5a623','Тапалка','',openTap],
  ['🔎','#2aabee','Найти человека','',()=>openFind()],
@@ -849,7 +849,7 @@ startOnline();
     cv.style.display = "none";
     const rows = Array.from(document.querySelectorAll("#v-set .row, .row"));
     const r = rows.find(x => x.innerText.includes("Деньги"));
-    if(r) r.click(); else if(typeof show === "function") show("ton");
+    if(typeof openTon==="function")openTon();
   };
 })();
 </script>
