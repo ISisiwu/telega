@@ -461,7 +461,7 @@ window.send=function(){const c=chats[cur];if(!c||!c.cid)return _send();
 /* ---- группы ---- */
 function addGroup(g){
  if(!g||!g.gid)return;let c=chats.find(x=>x.gid===g.gid);if(c)return c;
- const gid=String(g.gid).slice(0,40),cid='g_'+gid;let h=0;for(const ch of gid)h=(h*31+ch.charCodeAt(0))>>>0;
+ const gid=String(g.gid).slice(0,40),cid=uid+'_g_'+gid;let h=0;for(const ch of gid)h=(h*31+ch.charCodeAt(0))>>>0;
  c={n:String(g.name||'Группа').slice(0,40),c:PAL[h%PAL.length],u:0,group:1,gid:gid,cid:cid,owner:g.owner,members:cleanM(g.members),nogift:1,m:[['i','Напишите первое сообщение','']],gm:{},clr:CLR[cid]||0,del:!!DEL[cid],arch:!!ARC[cid]};
  chats.push(c);let first=true;
  db.collection('chats/'+cid+'/msgs').orderBy('ts').onSnapshot(sn=>{
