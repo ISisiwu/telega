@@ -545,124 +545,99 @@ startOnline();
   .fab { background: linear-gradient(135deg, #2ea6ff, #1c88d9) !important; box-shadow: 0 6px 20px rgba(46, 166, 255, 0.42) !important; }
   .msgs {
     background-color: #0e1621 !important;
-    background-image:
-      radial-gradient(circle at 20% 20%, rgba(46, 166, 255, 0.11) 0%, transparent 45%),
-      radial-gradient(circle at 80% 75%, rgba(118, 92, 255, 0.09) 0%, transparent 45%),
+    background-image: radial-gradient(circle at 20% 20%, rgba(46, 166, 255, 0.11) 0%, transparent 45%),
       repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 14px) !important;
     scroll-behavior: smooth;
   }
   .msgs > div { border-radius: 17px !important; box-shadow: 0 1px 2px rgba(0,0,0,0.3); animation: msgPop 0.18s ease; }
   @keyframes msgPop { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
-
-  /* Папки чатов как в Telegram */
-  #tg-folders {
-    display: flex; gap: 6px; padding: 0 12px;
-    background: var(--tg-glass); backdrop-filter: blur(18px);
-    border-bottom: 1px solid var(--tg-border);
-    overflow-x: auto; scrollbar-width: none; flex-shrink: 0;
-  }
-  #tg-folders::-webkit-scrollbar { display: none; }
-  .tg-tab {
-    position: relative; padding: 10px 12px; font-size: 14px; font-weight: 600;
-    color: #8294a5; cursor: pointer; white-space: nowrap; transition: color 0.18s;
-    user-select: none;
-  }
+  #tg-folders { display: flex; gap: 6px; padding: 0 12px; background: var(--tg-glass); backdrop-filter: blur(18px); border-bottom: 1px solid var(--tg-border); overflow-x: auto; flex-shrink: 0; }
+  .tg-tab { position: relative; padding: 10px 12px; font-size: 14px; font-weight: 600; color: #8294a5; cursor: pointer; white-space: nowrap; }
   .tg-tab.act { color: var(--tg-blue); }
-  .tg-tab.act::after {
-    content: ""; position: absolute; left: 8px; right: 8px; bottom: 0;
-    height: 3px; background: var(--tg-blue); border-radius: 3px 3px 0 0;
-    animation: tabLine 0.18s ease;
-  }
-  @keyframes tabLine { from { transform: scaleX(0.3); } to { transform: scaleX(1); } }
-
-  /* Живой статус в шапке чата */
-  #v-chat .top .sub { color: var(--tg-blue) !important; opacity: 1 !important; font-weight: 500; }
-
-  /* Кнопка вниз в чате */
-  #tg-scroll-down {
-    position: fixed; right: 16px; bottom: 76px; width: 40px; height: 40px;
-    border-radius: 50%; background: rgba(23, 33, 43, 0.92);
-    border: 1px solid rgba(255,255,255,0.1); color: #fff;
-    display: none; align-items: center; justify-content: center;
-    font-size: 20px; box-shadow: 0 4px 14px rgba(0,0,0,0.45);
-    z-index: 30; cursor: pointer; backdrop-filter: blur(10px);
-  }
-  #tg-scroll-down:active { transform: scale(0.9); }
-
-  /* Реакции */
-  #tg-react-bar { position: fixed; display: none; z-index: 9999; background: rgba(30, 42, 56, 0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.12); border-radius: 26px; padding: 6px 12px; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.55); font-size: 22px; }
+  .tg-tab.act::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 3px; background: var(--tg-blue); border-radius: 3px 3px 0 0; }
+  #csub { opacity: 1 !important; font-weight: 500; }
+  #csub.tg-on { color: var(--tg-blue) !important; }
+  #csub.tg-off { color: #8294a5 !important; }
+  #tg-scroll-down { position: fixed; right: 16px; bottom: 76px; width: 40px; height: 40px; border-radius: 50%; background: rgba(23, 33, 43, 0.92); border: 1px solid rgba(255,255,255,0.1); color: #fff; display: none; align-items: center; justify-content: center; font-size: 20px; z-index: 30; }
+  #tg-emoji-drawer { display: none; background: #17212b; border-top: 1px solid rgba(255,255,255,0.07); padding: 10px; max-height: 170px; overflow-y: auto; flex-shrink: 0; }
+  .tg-em-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; text-align: center; font-size: 24px; }
+  #tg-react-bar { position: fixed; display: none; z-index: 9999; background: rgba(30, 42, 56, 0.95); border: 1px solid rgba(255,255,255,0.12); border-radius: 26px; padding: 6px 12px; gap: 10px; font-size: 22px; }
   .tg-reaction-pill { display: inline-flex; align-items: center; gap: 4px; background: rgba(46, 166, 255, 0.22); border: 1px solid rgba(46, 166, 255, 0.45); border-radius: 12px; padding: 2px 7px; font-size: 12px; margin-top: 4px; }
 </style>
-
 <div id="tg-react-bar"><span>❤️</span><span>👍</span><span>🔥</span><span>😂</span><span>😱</span><span>👎</span></div>
 <div id="tg-scroll-down">⌄</div>
-
 <script id="tg-ultra-script">
 (function(){
-  const bar = document.getElementById("tg-react-bar");
-  const msgsBox = document.getElementById("msgs");
-  const downBtn = document.getElementById("tg-scroll-down");
-  const listView = document.getElementById("v-list");
+  const bar = document.getElementById("tg-react-bar"), msgsBox = document.getElementById("msgs"), downBtn = document.getElementById("tg-scroll-down"), listView = document.getElementById("v-list"), chatView = document.getElementById("v-chat"), csub = document.getElementById("csub");
   let activeMsg = null, lastTap = 0, pressTimer = null;
 
-  // 1. Встраиваем папки чатов сверху в #v-list
-  if (listView) {
-    const topBar = listView.querySelector(".top");
-    const folders = document.createElement("div");
-    folders.id = "tg-folders";
-    folders.innerHTML = `
-      <div class="tg-tab act" data-f="all">Все чаты</div>
-      <div class="tg-tab" data-f="personal">Личные</div>
-      <div class="tg-tab" data-f="unread">Непрочитанные</div>
-      <div class="tg-tab" data-f="saved">Избранное</div>
-    `;
-    if (topBar) topBar.after(folders);
+  function syncStatus() {
+    if (!csub || !msgsBox) return;
+    if (csub.textContent.trim().startsWith("Участников")) { csub.className = "sub tg-off"; return; }
+    const msgs = Array.from(msgsBox.children);
+    let t = "";
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      const txt = msgs[i].innerText || "";
+      if (!txt.includes("✓") && msgs[i].offsetLeft < 40) {
+        const m = txt.match(/(\d{1,2}:\d{2})/);
+        if (m) { t = m[1]; break; }
+      }
+    }
+    const d = new Date(), cur = String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+    if (t && t === cur) { csub.textContent = "в сети"; csub.className = "sub tg-on"; }
+    else if (t) { csub.textContent = "был(а) в " + t; csub.className = "sub tg-off"; }
+    else { csub.textContent = "был(а) недавно"; csub.className = "sub tg-off"; }
+  }
+  if (msgsBox) { new MutationObserver(() => setTimeout(syncStatus, 50)).observe(msgsBox, {childList:true, subtree:true}); setInterval(syncStatus, 4000); }
 
-    folders.querySelectorAll(".tg-tab").forEach(tab => {
-      tab.onclick = () => {
-        folders.querySelectorAll(".tg-tab").forEach(t => t.classList.remove("act"));
-        tab.classList.add("act");
-        const mode = tab.dataset.f;
-        listView.querySelectorAll(".list .row").forEach(row => {
-          const txt = row.innerText.toLowerCase();
-          const hasBadge = row.querySelector(".badge") && row.querySelector(".badge").innerText.trim() !== "";
-          if (mode === "all") row.style.display = "flex";
-          else if (mode === "unread") row.style.display = hasBadge ? "flex" : "none";
-          else if (mode === "saved") row.style.display = txt.includes("избран") ? "flex" : "none";
-          else row.style.display = "flex";
-        });
-      };
+  if (listView && listView.querySelector(".top")) {
+    const f = document.createElement("div"); f.id = "tg-folders";
+    f.innerHTML = '<div class="tg-tab act" data-f="all">Все чаты</div><div class="tg-tab" data-f="unread">Непрочитанные</div><div class="tg-tab" data-f="saved">Избранное</div>';
+    listView.querySelector(".top").after(f);
+    f.querySelectorAll(".tg-tab").forEach(tab => tab.onclick = () => {
+      f.querySelectorAll(".tg-tab").forEach(x => x.classList.remove("act")); tab.classList.add("act");
+      listView.querySelectorAll(".list .row").forEach(r => {
+        const b = r.querySelector(".badge") && r.querySelector(".badge").innerText.trim() !== "";
+        if (tab.dataset.f === "unread") r.style.display = b ? "flex" : "none";
+        else if (tab.dataset.f === "saved") r.style.display = r.innerText.toLowerCase().includes("избран") ? "flex" : "none";
+        else r.style.display = "flex";
+      });
     });
   }
 
-  // 2. Кнопка вниз в ленте сообщений
+  if (chatView) {
+    const inp = chatView.querySelector("input, textarea");
+    if (inp && inp.parentElement) {
+      const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "😊";
+      btn.style.cssText = "background:none;border:0;font-size:22px;padding:0 6px;";
+      inp.before(btn);
+      const dr = document.createElement("div"); dr.id = "tg-emoji-drawer";
+      const ems = ["😂","❤️","🔥","👍","😭","😍","😎","🤔","😱","🤡","💀","🙏","🎉","💯","✨","💔","🥺","😈","🤝","👀","💸","💎","⭐","🧸","🎁","🚀","👑","🌹"];
+      dr.innerHTML = '<div class="tg-em-grid">' + ems.map(e => '<span>'+e+'</span>').join("") + '</div>';
+      chatView.appendChild(dr);
+      btn.onclick = () => { dr.style.display = dr.style.display === "block" ? "none" : "block"; };
+      dr.querySelectorAll("span").forEach(s => s.onclick = () => { inp.value += s.textContent; inp.focus(); inp.dispatchEvent(new Event("input")); });
+      inp.addEventListener("focus", () => dr.style.display = "none");
+    }
+  }
+
   if (msgsBox && downBtn) {
-    msgsBox.addEventListener("scroll", () => {
-      const dist = msgsBox.scrollHeight - msgsBox.scrollTop - msgsBox.clientHeight;
-      downBtn.style.display = dist > 160 ? "flex" : "none";
-    });
+    msgsBox.addEventListener("scroll", () => { downBtn.style.display = (msgsBox.scrollHeight - msgsBox.scrollTop - msgsBox.clientHeight > 160) ? "flex" : "none"; });
     downBtn.onclick = () => { msgsBox.scrollTop = msgsBox.scrollHeight; };
   }
 
-  // 3. Реакции (двойной тап и удержание)
-  function addReaction(el, emoji) {
+  function addR(el, e) {
     if (!el || el.id === "msgs") return;
-    let pill = el.querySelector(".tg-reaction-pill");
-    if (pill && pill.dataset.e === emoji) pill.remove();
-    else { if (!pill) { pill = document.createElement("div"); pill.className = "tg-reaction-pill"; el.appendChild(pill); } pill.dataset.e = emoji; pill.textContent = emoji + " 1"; }
+    let p = el.querySelector(".tg-reaction-pill");
+    if (p && p.dataset.e === e) p.remove();
+    else { if (!p) { p = document.createElement("div"); p.className = "tg-reaction-pill"; el.appendChild(p); } p.dataset.e = e; p.textContent = e + " 1"; }
   }
-  bar.querySelectorAll("span").forEach(s => s.onclick = () => { if (activeMsg) addReaction(activeMsg, s.textContent); bar.style.display = "none"; });
+  bar.querySelectorAll("span").forEach(s => s.onclick = () => { if (activeMsg) addR(activeMsg, s.textContent); bar.style.display = "none"; });
   document.addEventListener("click", e => { if (!bar.contains(e.target)) bar.style.display = "none"; });
   if (msgsBox) {
-    msgsBox.addEventListener("touchend", e => {
-      clearTimeout(pressTimer); const msg = e.target.closest("#msgs > div"); if (!msg) return;
-      if (Date.now() - lastTap < 280) { addReaction(msg, "❤️"); bar.style.display = "none"; } lastTap = Date.now();
-    });
-    msgsBox.addEventListener("touchstart", e => {
-      const msg = e.target.closest("#msgs > div"); if (!msg) return;
-      pressTimer = setTimeout(() => { activeMsg = msg; const r = msg.getBoundingClientRect(); bar.style.display = "flex"; bar.style.top = Math.max(60, r.top - 48) + "px"; bar.style.left = Math.min(window.innerWidth - 250, Math.max(12, r.left)) + "px"; }, 450);
-    }, {passive: true});
-    msgsBox.addEventListener("touchmove", () => clearTimeout(pressTimer), {passive: true});
+    msgsBox.addEventListener("touchend", e => { clearTimeout(pressTimer); const m = e.target.closest("#msgs > div"); if (!m) return; if (Date.now() - lastTap < 280) { addR(m, "❤️"); bar.style.display = "none"; } lastTap = Date.now(); });
+    msgsBox.addEventListener("touchstart", e => { const m = e.target.closest("#msgs > div"); if (!m) return; pressTimer = setTimeout(() => { activeMsg = m; const r = m.getBoundingClientRect(); bar.style.display = "flex"; bar.style.top = Math.max(60, r.top - 48) + "px"; bar.style.left = Math.min(window.innerWidth - 250, Math.max(12, r.left)) + "px"; }, 450); }, {passive:true});
+    msgsBox.addEventListener("touchmove", () => clearTimeout(pressTimer), {passive:true});
   }
 })();
 </script>
