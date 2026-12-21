@@ -534,4 +534,192 @@ setInterval(()=>{try{const si=JSON.stringify(inv);if(si!==_sl){_sl=si;localStora
  if(online&&_reg){const pub=inv.slice(0,60).map(cgift),sp=JSON.stringify(pub);if(sp!==_sp){_sp=sp;db.doc('users/'+uid).set({gifts:pub},{merge:true}).catch(()=>{})}}}catch(e){}},2500);
 startOnline();
 </script>
+<style id="tg-ultra-style">
+  :root {
+    --tg-glass: rgba(23, 33, 43, 0.84);
+    --tg-border: rgba(255, 255, 255, 0.06);
+  }
+  /* Плавные анимации экранов как в ТГ */
+  .view {
+    transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .view.on {
+    animation: tgSlideIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes tgSlideIn {
+    from { opacity: 0.4; transform: translateX(18px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  /* Стеклянная шапка и нижняя панель */
+  .top {
+    background: var(--tg-glass) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--tg-border);
+    z-index: 20;
+  }
+  #nav {
+    background: var(--tg-glass) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--tg-border);
+  }
+  /* Тактильный отклик строк чата и кнопок */
+  .row {
+    transition: background 0.15s ease, transform 0.12s ease;
+    border-bottom: 1px solid rgba(255,255,255,0.04) !important;
+  }
+  .row:active {
+    background: rgba(255, 255, 255, 0.08) !important;
+    transform: scale(0.985);
+  }
+  .av {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  .fab {
+    background: linear-gradient(135deg, #2ea6ff, #1c88d9) !important;
+    box-shadow: 0 6px 20px rgba(46, 166, 255, 0.42) !important;
+    transition: transform 0.15s ease !important;
+  }
+  .fab:active { transform: scale(0.9) !important; }
+
+  /* Фирменные узорчатые обои чата Telegram */
+  .msgs {
+    background-color: #0e1621 !important;
+    background-image: 
+      radial-gradient(circle at 20% 20%, rgba(46, 166, 255, 0.07) 0%, transparent 45%),
+      radial-gradient(circle at 80% 75%, rgba(118, 92, 255, 0.06) 0%, transparent 45%),
+      url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://w3.org fill='%23ffffff' fill-opacity='0.025'%3E%3Cpath d='M20 15l5 10-10 2zM60 25a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm-45 35l12-4-4 12zm48 5l8-8 3 11z'/%3E%3C/g%3E%3C/svg%3E") !important;
+    padding: 12px 10px 18px !important;
+    scroll-behavior: smooth;
+  }
+
+  /* Пузыри сообщений с хвостиками */
+  .msgs > div {
+    border-radius: 17px !important;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.28);
+    animation: msgPop 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+    position: relative;
+    transition: transform 0.15s ease;
+  }
+  @keyframes msgPop {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Красивый скроллбар */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+  /* Плашка реакций и цитаты */
+  #tg-react-bar {
+    position: fixed; display: none; z-index: 9999;
+    background: rgba(30, 42, 56, 0.95);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 26px; padding: 6px 12px; gap: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+    font-size: 22px; animation: msgPop 0.15s ease;
+  }
+  #tg-react-bar span { cursor: pointer; transition: transform 0.12s; user-select: none; }
+  #tg-react-bar span:active { transform: scale(1.35); }
+  .tg-reaction-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(46, 166, 255, 0.22);
+    border: 1px solid rgba(46, 166, 255, 0.45);
+    border-radius: 12px; padding: 2px 7px; font-size: 12px;
+    margin-top: 4px; cursor: pointer;
+  }
+  #tg-reply-preview {
+    display: none; align-items: center; justify-content: space-between;
+    background: rgba(23, 33, 43, 0.96);
+    border-left: 3px solid #2ea6ff;
+    padding: 6px 12px; font-size: 13px; color: #b8c8d8;
+  }
+</style>
+
+<div id="tg-react-bar">
+  <span>❤️</span><span>👍</span><span>🔥</span><span>😂</span><span>😱</span><span>👎</span>
+</div>
+
+<script id="tg-ultra-script">
+(function(){
+  const bar = document.getElementById('tg-react-bar');
+  let activeMsg = null, lastTap = 0, pressTimer = null;
+
+  // Вставляем превью ответа перед полем ввода в чате
+  const chatView = document.getElementById('v-chat');
+  const msgsBox = document.getElementById('msgs');
+  if (chatView && msgsBox) {
+    const rep = document.createElement('div');
+    rep.id = 'tg-reply-preview';
+    rep.innerHTML = '<div><b style="color:#2ea6ff;font-size:12px">Ответ на сообщение</b><div id="tg-rep-txt" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px"></div></div><span style="font-size:18px;padding:4px 8px;cursor:pointer" onclick="this.parentElement.style.display=\'none\'">✕</span>';
+    msgsBox.after(rep);
+  }
+
+  function addReaction(el, emoji) {
+    if (!el || el.id === 'msgs') return;
+    let pill = el.querySelector('.tg-reaction-pill');
+    if (pill && pill.dataset.e === emoji) {
+      pill.remove();
+    } else {
+      if (!pill) {
+        pill = document.createElement('div');
+        pill.className = 'tg-reaction-pill';
+        el.appendChild(pill);
+      }
+      pill.dataset.e = emoji;
+      pill.textContent = emoji + ' 1';
+    }
+  }
+
+  bar.querySelectorAll('span').forEach(s => {
+    s.onclick = () => {
+      if (activeMsg) addReaction(activeMsg, s.textContent);
+      bar.style.display = 'none';
+    };
+  });
+
+  document.addEventListener('click', e => {
+    if (!bar.contains(e.target)) bar.style.display = 'none';
+  });
+
+  if (msgsBox) {
+    // Двойной тап -> ❤️
+    msgsBox.addEventListener('touchend', e => {
+      clearTimeout(pressTimer);
+      const msg = e.target.closest('#msgs > div');
+      if (!msg) return;
+      const now = Date.now();
+      if (now - lastTap < 280) {
+        addReaction(msg, '❤️');
+        bar.style.display = 'none';
+      }
+      lastTap = now;
+    });
+
+    // Долгое нажатие -> меню реакций + ответ
+    msgsBox.addEventListener('touchstart', e => {
+      const msg = e.target.closest('#msgs > div');
+      if (!msg) return;
+      pressTimer = setTimeout(() => {
+        activeMsg = msg;
+        const rect = msg.getBoundingClientRect();
+        bar.style.display = 'flex';
+        bar.style.top = Math.max(60, rect.top - 48) + 'px';
+        bar.style.left = Math.min(window.innerWidth - 250, Math.max(12, rect.left)) + 'px';
+        // Подставляем цитату в ответ
+        const rep = document.getElementById('tg-reply-preview');
+        const repTxt = document.getElementById('tg-rep-txt');
+        if (rep && repTxt) {
+          repTxt.textContent = msg.innerText.split('\n')[0] || 'Сообщение';
+          rep.style.display = 'flex';
+        }
+      }, 450);
+    }, {passive: true});
+
+    msgsBox.addEventListener('touchmove', () => clearTimeout(pressTimer), {passive: true});
+  }
+})();
+</script>
 </body></html>
