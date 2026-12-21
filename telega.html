@@ -668,4 +668,28 @@ startOnline();
 })();
 </script>
 
+
+<style>.tg-stk-box{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}.tg-stk{font-size:42px;cursor:pointer;padding:6px;border-radius:14px;background:rgba(255,255,255,.04);transition:transform .12s}.tg-stk:active{transform:scale(1.2)}.tg-big-stk{background:transparent!important;box-shadow:none!important;font-size:64px!important;line-height:1.1!important;padding:4px 8px!important}</style>
+<script id="tg-p5">
+(function(){
+  const dr = document.getElementById("tg-emoji-drawer"), chat = document.getElementById("v-chat"), msgs = document.getElementById("msgs");
+  if(dr && chat){
+    const stks = ["🦆","🐸","🧸","🔥","💀","👑","💎","🚀","🤡","❤️‍🔥","👻","🤖"];
+    const box = document.createElement("div"); box.className = "tg-stk-box";
+    box.innerHTML = stks.map(s => '<div class="tg-stk">'+s+'</div>').join("");
+    dr.appendChild(box);
+    box.querySelectorAll(".tg-stk").forEach(el => el.onclick = () => {
+      const inp = chat.querySelector("input, textarea"), send = chat.querySelector("button:last-of-type");
+      if(inp && send){ inp.value = el.textContent; inp.dispatchEvent(new Event("input")); send.click(); dr.style.display = "none"; }
+    });
+  }
+  if(msgs) new MutationObserver(() => {
+    Array.from(msgs.children).forEach(m => {
+      const t = (m.childNodes[0] && m.childNodes[0].nodeType === 3) ? m.childNodes[0].textContent.trim() : "";
+      if(t && [...t].length <= 2 && /\p{Extended_Pictographic}/u.test(t)) m.classList.add("tg-big-stk");
+    });
+  }).observe(msgs, {childList:true, subtree:true});
+})();
+</script>
+
 </body></html>
