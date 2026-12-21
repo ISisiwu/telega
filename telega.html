@@ -835,8 +835,8 @@ startOnline();
     const gEl = document.querySelector("#v-ton, [id*=ton]");
     const gm = gEl ? gEl.innerText.match(/(\d+(?:\.\d+)?)\s*GRAM/i) : null;
     const num = gm ? parseFloat(gm[1]) : 50;
-    document.getElementById("tg-bc-val").textContent = "💎 " + num + " GRAM";
-    document.getElementById("tg-bc-usd").textContent = "$" + (num * 0.01).toFixed(2);
+    
+    
     pill.textContent = "Баланс: 💎 " + num + " GRAM ›";
     const nm = document.getElementById("tg-pr-nm");
     if(nm && nm.textContent.trim()) document.getElementById("tg-bc-holder").textContent = nm.textContent.trim();
