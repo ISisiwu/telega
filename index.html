@@ -1009,4 +1009,53 @@ startOnline();
 })();
 </script>
 
+
+<style id="tg-st-css">
+  #tg-st-pop { position: fixed; inset: 0; z-index: 995; background: rgba(0,0,0,.65); backdrop-filter: blur(8px); display: none; align-items: flex-end; justify-content: center; }
+  .tg-st-sheet { width: 100%; max-width: 420px; background: #17212b; border-radius: 22px 22px 0 0; padding: 16px 16px 26px; border-top: 1px solid rgba(255,255,255,.1); animation: tgUp .2s ease; }
+  @keyframes tgUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .tg-st-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+  .tg-st-it { background: rgba(255,255,255,.06); border-radius: 14px; padding: 10px 4px; text-align: center; cursor: pointer; border: 1px solid transparent; transition: .12s; }
+  .tg-st-it:active { transform: scale(0.92); background: rgba(46,166,255,.22); }
+  .tg-st-it.act { border-color: #2ea6ff; background: rgba(46,166,255,.16); }
+  .tg-st-it b { display: block; font-size: 24px; }
+  .tg-st-it span { display: block; font-size: 10px; color: #8ea4ba; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+<div id="tg-st-pop">
+  <div class="tg-st-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:16px;color:#fff">Установить эмодзи-статус</b>
+      <span style="font-size:18px;color:#8ea4ba;cursor:pointer;padding:4px" onclick="document.getElementById('tg-st-pop').style.display='none'">✕</span>
+    </div>
+    <div style="font-size:12px;color:#8ea4ba;margin-top:2px">Отображается рядом с вашим именем в профиле</div>
+    <div class="tg-st-grid" id="tg-st-grid"></div>
+  </div>
+</div>
+<script id="tg-st-js">
+(function(){
+  const pop = document.getElementById("tg-st-pop"), grid = document.getElementById("tg-st-grid");
+  const list = [
+    ["✦","Стандарт"],["💼","Работаю"],["🧳","В пути"],["👣","Гуляю"],["😴","Сплю"],
+    ["🎮","Играю"],["🎧","Музыка"],["💻","Кодю"],["🍔","Ем"],["✈️","В полёте"],
+    ["🔥","На вайбе"],["👑","Босс"],["💎","GRAM"],["🎉","Тусовка"],["⚡","Занят"]
+  ];
+  window.openStatusPicker = function(){
+    const cur = localStorage.getItem("hg_p_ico") || "✦";
+    grid.innerHTML = list.map(([ic,lb]) => `<div class="tg-st-it ${cur===ic?'act':''}" data-i="${ic}" data-l="${lb}"><b>${ic}</b><span>${lb}</span></div>`).join("");
+    grid.querySelectorAll(".tg-st-it").forEach(el => el.onclick = () => {
+      localStorage.setItem("hg_p_ico", el.dataset.i);
+      const b = document.querySelector(".tg-prem-badge"); if(b) b.textContent = el.dataset.i;
+      pop.style.display = "none";
+      if(typeof toast==="function") toast("Статус: " + el.dataset.i + " " + el.dataset.l);
+    });
+    pop.style.display = "flex";
+  };
+  pop.onclick = e => { if(e.target === pop) pop.style.display = "none"; };
+  setInterval(() => {
+    const b = document.querySelector(".tg-prem-badge");
+    if(b && !b.dataset.stHook) { b.dataset.stHook = "1"; b.onclick = e => { e.stopPropagation(); window.openStatusPicker(); }; }
+  }, 400);
+})();
+</script>
+
 </body></html>
