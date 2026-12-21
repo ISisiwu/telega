@@ -642,4 +642,30 @@ startOnline();
 })();
 </script>
 
+
+<script id="tg-p4">
+(function(){
+  const msgsBox = document.getElementById("msgs"), listView = document.getElementById("v-list"), csub = document.getElementById("csub");
+  function fixTicks(){
+    if(!msgsBox) return;
+    const msgs = Array.from(msgsBox.children);
+    let lastIn = -1;
+    msgs.forEach((m, i) => { const sm = m.querySelector("small"); if(sm && (sm.textContent.includes("✓") || sm.dataset.o==="1")) sm.dataset.o="1"; else if(!(m.innerText||"").includes("Вы отправили")) lastIn = i; });
+    const on = csub && csub.textContent.trim() === "в сети";
+    msgs.forEach((m, i) => { const sm = m.querySelector("small"); if(sm && sm.dataset.o==="1") sm.textContent = sm.textContent.replace(/✓+/g, (on || i < lastIn) ? "✓✓" : "✓"); });
+  }
+  if(msgsBox){ new MutationObserver(() => setTimeout(fixTicks, 60)).observe(msgsBox, {childList:true, subtree:true}); setInterval(fixTicks, 3000); }
+  if(listView && listView.querySelector(".top")){
+    const top = listView.querySelector(".top"), btn = document.createElement("button");
+    btn.className = "ib"; btn.textContent = "🔍"; btn.style.fontSize = "19px"; top.appendChild(btn);
+    const bar = document.createElement("div"); bar.style.cssText = "display:none;padding:8px 12px;background:rgba(23,33,43,.9);border-bottom:1px solid rgba(255,255,255,.06);gap:8px;align-items:center";
+    bar.innerHTML = '<input style="flex:1;background:rgba(255,255,255,.08);border:0;border-radius:18px;padding:8px 14px;color:#fff;font-size:15px;outline:none" placeholder="Поиск..."><button class="ib" style="font-size:18px">✕</button>';
+    top.after(bar); const inp = bar.querySelector("input");
+    btn.onclick = () => { bar.style.display = bar.style.display==="flex"?"none":"flex"; if(bar.style.display==="flex") inp.focus(); };
+    bar.querySelector("button").onclick = () => { bar.style.display="none"; inp.value=""; inp.oninput(); };
+    inp.oninput = () => { const q = inp.value.toLowerCase(); listView.querySelectorAll(".list .row").forEach(r => r.style.display = r.innerText.toLowerCase().includes(q)?"flex":"none"); };
+  }
+})();
+</script>
+
 </body></html>
