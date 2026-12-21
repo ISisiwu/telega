@@ -536,7 +536,7 @@ startOnline();
 </script>
 
 <style id="tg-ultra-style">
-  :root { --tg-glass: rgba(23, 33, 43, 0.84); --tg-border: rgba(255, 255, 255, 0.06); }
+  :root { --tg-glass: rgba(23, 33, 43, 0.86); --tg-border: rgba(255, 255, 255, 0.06); --tg-blue: #2ea6ff; }
   .view.on { animation: tgSlideIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes tgSlideIn { from { opacity: 0.4; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
   .top, #nav { background: var(--tg-glass) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-color: var(--tg-border) !important; }
@@ -545,19 +545,106 @@ startOnline();
   .fab { background: linear-gradient(135deg, #2ea6ff, #1c88d9) !important; box-shadow: 0 6px 20px rgba(46, 166, 255, 0.42) !important; }
   .msgs {
     background-color: #0e1621 !important;
-    background-image: radial-gradient(circle at 20% 20%, rgba(46, 166, 255, 0.08) 0%, transparent 45%),
-      url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://w3.org fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M20 15l5 10-10 2zM60 25a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm-45 35l12-4-4 12zm48 5l8-8 3 11z'/%3E%3C/g%3E%3C/svg%3E") !important;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(46, 166, 255, 0.11) 0%, transparent 45%),
+      radial-gradient(circle at 80% 75%, rgba(118, 92, 255, 0.09) 0%, transparent 45%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 14px) !important;
+    scroll-behavior: smooth;
   }
   .msgs > div { border-radius: 17px !important; box-shadow: 0 1px 2px rgba(0,0,0,0.3); animation: msgPop 0.18s ease; }
   @keyframes msgPop { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  /* Папки чатов как в Telegram */
+  #tg-folders {
+    display: flex; gap: 6px; padding: 0 12px;
+    background: var(--tg-glass); backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--tg-border);
+    overflow-x: auto; scrollbar-width: none; flex-shrink: 0;
+  }
+  #tg-folders::-webkit-scrollbar { display: none; }
+  .tg-tab {
+    position: relative; padding: 10px 12px; font-size: 14px; font-weight: 600;
+    color: #8294a5; cursor: pointer; white-space: nowrap; transition: color 0.18s;
+    user-select: none;
+  }
+  .tg-tab.act { color: var(--tg-blue); }
+  .tg-tab.act::after {
+    content: ""; position: absolute; left: 8px; right: 8px; bottom: 0;
+    height: 3px; background: var(--tg-blue); border-radius: 3px 3px 0 0;
+    animation: tabLine 0.18s ease;
+  }
+  @keyframes tabLine { from { transform: scaleX(0.3); } to { transform: scaleX(1); } }
+
+  /* Живой статус в шапке чата */
+  #v-chat .top .sub { color: var(--tg-blue) !important; opacity: 1 !important; font-weight: 500; }
+
+  /* Кнопка вниз в чате */
+  #tg-scroll-down {
+    position: fixed; right: 16px; bottom: 76px; width: 40px; height: 40px;
+    border-radius: 50%; background: rgba(23, 33, 43, 0.92);
+    border: 1px solid rgba(255,255,255,0.1); color: #fff;
+    display: none; align-items: center; justify-content: center;
+    font-size: 20px; box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    z-index: 30; cursor: pointer; backdrop-filter: blur(10px);
+  }
+  #tg-scroll-down:active { transform: scale(0.9); }
+
+  /* Реакции */
   #tg-react-bar { position: fixed; display: none; z-index: 9999; background: rgba(30, 42, 56, 0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.12); border-radius: 26px; padding: 6px 12px; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.55); font-size: 22px; }
   .tg-reaction-pill { display: inline-flex; align-items: center; gap: 4px; background: rgba(46, 166, 255, 0.22); border: 1px solid rgba(46, 166, 255, 0.45); border-radius: 12px; padding: 2px 7px; font-size: 12px; margin-top: 4px; }
 </style>
+
 <div id="tg-react-bar"><span>❤️</span><span>👍</span><span>🔥</span><span>😂</span><span>😱</span><span>👎</span></div>
+<div id="tg-scroll-down">⌄</div>
+
 <script id="tg-ultra-script">
 (function(){
-  const bar = document.getElementById("tg-react-bar"), msgsBox = document.getElementById("msgs");
+  const bar = document.getElementById("tg-react-bar");
+  const msgsBox = document.getElementById("msgs");
+  const downBtn = document.getElementById("tg-scroll-down");
+  const listView = document.getElementById("v-list");
   let activeMsg = null, lastTap = 0, pressTimer = null;
+
+  // 1. Встраиваем папки чатов сверху в #v-list
+  if (listView) {
+    const topBar = listView.querySelector(".top");
+    const folders = document.createElement("div");
+    folders.id = "tg-folders";
+    folders.innerHTML = `
+      <div class="tg-tab act" data-f="all">Все чаты</div>
+      <div class="tg-tab" data-f="personal">Личные</div>
+      <div class="tg-tab" data-f="unread">Непрочитанные</div>
+      <div class="tg-tab" data-f="saved">Избранное</div>
+    `;
+    if (topBar) topBar.after(folders);
+
+    folders.querySelectorAll(".tg-tab").forEach(tab => {
+      tab.onclick = () => {
+        folders.querySelectorAll(".tg-tab").forEach(t => t.classList.remove("act"));
+        tab.classList.add("act");
+        const mode = tab.dataset.f;
+        listView.querySelectorAll(".list .row").forEach(row => {
+          const txt = row.innerText.toLowerCase();
+          const hasBadge = row.querySelector(".badge") && row.querySelector(".badge").innerText.trim() !== "";
+          if (mode === "all") row.style.display = "flex";
+          else if (mode === "unread") row.style.display = hasBadge ? "flex" : "none";
+          else if (mode === "saved") row.style.display = txt.includes("избран") ? "flex" : "none";
+          else row.style.display = "flex";
+        });
+      };
+    });
+  }
+
+  // 2. Кнопка вниз в ленте сообщений
+  if (msgsBox && downBtn) {
+    msgsBox.addEventListener("scroll", () => {
+      const dist = msgsBox.scrollHeight - msgsBox.scrollTop - msgsBox.clientHeight;
+      downBtn.style.display = dist > 160 ? "flex" : "none";
+    });
+    downBtn.onclick = () => { msgsBox.scrollTop = msgsBox.scrollHeight; };
+  }
+
+  // 3. Реакции (двойной тап и удержание)
   function addReaction(el, emoji) {
     if (!el || el.id === "msgs") return;
     let pill = el.querySelector(".tg-reaction-pill");
