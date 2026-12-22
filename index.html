@@ -243,6 +243,15 @@ input.cc{width:92px;text-align:center;border:0;outline:none;font-family:inherit}
       document.getElementById('profBioText').textContent=v||'крутой';
     }
     function syncProfUI(){
+      const uEl=document.getElementById('su');
+      const uTxt=document.getElementById('profUserText');
+      const curU=(uEl&&uEl.value?uEl.value:(uTxt?uTxt.textContent:'')).toLowerCase().replace('@','').trim();
+      if(curU==='boss'){
+        const vb=document.getElementById('profVerifiedBadge');
+        const tb=document.getElementById('profTesterBadge');
+        if(vb) vb.style.display='inline-flex';
+        if(tb) tb.style.display='inline-flex';
+      }
       const n=document.getElementById('sn');
       const u=document.getElementById('su');
       const bio=document.getElementById('sbio');
