@@ -846,4 +846,75 @@ setInterval(() => {
 }, 300);
 </script>
 
+
+<canvas id="tgConfettiCanvas" style="position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:999999"></canvas>
+<script>
+window.fireConfetti = function() {
+  const c = document.getElementById("tgConfettiCanvas");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  c.width = window.innerWidth;
+  c.height = window.innerHeight;
+  if (navigator.vibrate) try { navigator.vibrate([35, 30, 70]); } catch(e){}
+  const colors = ["#2aabee", "#f59e0b", "#10b981", "#ec4899", "#8b5cf6", "#ef4444", "#fde047"];
+  const pieces = [];
+  for (let i = 0; i < 110; i++) {
+    const angle = (Math.random() * Math.PI * 2);
+    const speed = 6 + Math.random() * 14;
+    pieces.push({
+      x: c.width / 2,
+      y: c.height * 0.55,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 6,
+      size: 6 + Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * 360,
+      vrot: (Math.random() - 0.5) * 14,
+      shape: Math.random() > 0.4 ? "rect" : "circle"
+    });
+  }
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    let alive = false;
+    for (const p of pieces) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.42;
+      p.vx *= 0.98;
+      p.rot += p.vrot;
+      if (p.y < c.height + 30) alive = true;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      if (p.shape === "rect") {
+        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size / 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    frame++;
+    if (alive && frame < 140) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, c.width, c.height);
+  }
+  draw();
+};
+
+setTimeout(() => {
+  if (typeof window.toast === "function" && !window.toast._confettiHooked) {
+    const origToast = window.toast;
+    window.toast = function(msg) {
+      origToast.apply(this, arguments);
+      if (typeof msg === "string" && /подар|куплен|отправлен|улучш|nft/i.test(msg)) {
+        window.fireConfetti();
+      }
+    };
+    window.toast._confettiHooked = true;
+  }
+}, 1000);
+</script>
 </body></html>
