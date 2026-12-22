@@ -120,7 +120,7 @@ input.cc{width:92px;text-align:center;border:0;outline:none;font-family:inherit}
     @keyframes tgGlowSpin{0%{transform:translate(-50%,-50%) rotate(0deg) scale(1)}50%{transform:translate(-50%,-50%) rotate(180deg) scale(1.12)}100%{transform:translate(-50%,-50%) rotate(360deg) scale(1)}}
     @keyframes tgCardSlot{0%,100%{transform:scale(1) translateY(0)}20%{transform:scale(1.06) translateY(-6px)}40%{transform:scale(0.96) translateY(3px)}60%{transform:scale(1.05) translateY(-4px)}80%{transform:scale(0.98) translateY(2px)}}
     @keyframes tgShineSweep{0%{left:-120%}100%{left:160%}}
-    #up.on #uc{animation:tgCardSlot .55s cubic-bezier(.34,1.56,.64,1) infinite !important;transform-style:flat !important;box-shadow:0 12px 40px rgba(42,171,238,.45),0 0 0 2px rgba(255,255,255,.18) !important;position:relative;overflow:hidden}
+    #uc,#uc.spin,#up #uc{transform:rotateY(0deg) !important;transform-style:flat !important}#up.on #uc{animation:tgCardSlot .55s cubic-bezier(.34,1.56,.64,1) infinite !important;transform-style:flat !important;box-shadow:0 12px 40px rgba(42,171,238,.45),0 0 0 2px rgba(255,255,255,.18) !important;position:relative;overflow:hidden}
     #up.on #uc::after{content:"";position:absolute;top:0;left:-120%;width:70%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-22deg);animation:tgShineSweep .75s ease-in-out infinite}
     .tg-up-rays{position:absolute;top:42%;left:50%;width:290px;height:290px;border-radius:50%;background:conic-gradient(from 0deg,rgba(42,171,238,.28),transparent 25%,rgba(168,85,247,.28) 50%,transparent 75%,rgba(42,171,238,.28));filter:blur(18px);animation:tgGlowSpin 3s linear infinite;pointer-events:none;z-index:0}
   </style>
