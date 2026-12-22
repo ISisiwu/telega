@@ -131,7 +131,6 @@ function info(id){
 }
 function closeD(){$('dm').classList.remove('on');di=null}
 function copyId(){navigator.clipboard.writeText(di).then(()=>toast('UID скопирован'))}
-async 
 async function toggleFlag(k){
   const u=users.find(x=>x.id===di);if(!u)return;
   const nv=!u[k];
