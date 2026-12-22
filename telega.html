@@ -115,7 +115,51 @@ input.cc{width:92px;text-align:center;border:0;outline:none;font-family:inherit}
  <div id="wh"><div style="color:#f5c542;font-size:30px;line-height:1">▼</div><svg id="wsv" viewBox="-100 -100 200 200" style="width:min(80vw,320px)"></svg><div id="wr"></div></div><div id="hk"><div id="hp" style="color:#9fb0c0"></div><div id="ht" style="font-size:20px;font-weight:600"></div><div id="hs" style="font-size:52px;font-weight:700"></div><div id="hr" style="font-size:18px;min-height:50px"></div></div><div id="cas"></div><div id="rpb"><div style="flex:1;min-width:0"><b id="rpn"></b><div id="rpt"></div></div><button class="ib" onclick="rpClr()" aria-label="Отмена">✕</button></div><div class="inp"><button class="ib" onclick="openGifts()">🎁</button><input id="t" placeholder="Сообщение" autocomplete="off"><button class="send" onclick="send()">➤</button></div>
 </div>
 
-<div id="up"><div id="uc" class="spin"><div id="upat"></div><span id="ui"></span></div><div style="font-size:20px;font-weight:600" id="um"></div><div style="color:#9fb0c0" id="ub"></div><div style="color:#6d7f8f">Улучшение подарка…</div></div><div class="sheetbg" id="sg"><div class="sheet gs">
+<div id="up" style="background:radial-gradient(circle at center,#182b3e 0%,#0b121a 100%)">
+  <style>
+    @keyframes tgGlowSpin{0%{transform:translate(-50%,-50%) rotate(0deg) scale(1)}50%{transform:translate(-50%,-50%) rotate(180deg) scale(1.12)}100%{transform:translate(-50%,-50%) rotate(360deg) scale(1)}}
+    @keyframes tgCardSlot{0%,100%{transform:scale(1) translateY(0)}20%{transform:scale(1.06) translateY(-6px)}40%{transform:scale(0.96) translateY(3px)}60%{transform:scale(1.05) translateY(-4px)}80%{transform:scale(0.98) translateY(2px)}}
+    @keyframes tgShineSweep{0%{left:-120%}100%{left:160%}}
+    #up.on #uc{animation:tgCardSlot .55s cubic-bezier(.34,1.56,.64,1) infinite !important;transform-style:flat !important;box-shadow:0 12px 40px rgba(42,171,238,.45),0 0 0 2px rgba(255,255,255,.18) !important;position:relative;overflow:hidden}
+    #up.on #uc::after{content:"";position:absolute;top:0;left:-120%;width:70%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-22deg);animation:tgShineSweep .75s ease-in-out infinite}
+    .tg-up-rays{position:absolute;top:42%;left:50%;width:290px;height:290px;border-radius:50%;background:conic-gradient(from 0deg,rgba(42,171,238,.28),transparent 25%,rgba(168,85,247,.28) 50%,transparent 75%,rgba(42,171,238,.28));filter:blur(18px);animation:tgGlowSpin 3s linear infinite;pointer-events:none;z-index:0}
+  </style>
+  <div class="tg-up-rays"></div>
+  <div id="uc" style="z-index:1;transition:transform .35s cubic-bezier(.34,1.56,.64,1)">
+    <div id="upat"></div>
+    <span id="ui"></span>
+  </div>
+  <div style="z-index:1;margin-top:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:10px 22px;text-align:center;min-width:210px">
+    <div style="font-size:21px;font-weight:700;letter-spacing:.2px" id="um"></div>
+    <div style="color:#7cc4ff;font-size:13px;font-weight:500;margin-top:3px" id="ub"></div>
+  </div>
+  <div id="upStepTxt" style="z-index:1;color:#8fa3b8;font-size:13px;margin-top:12px;font-weight:500">✨ Создание уникального NFT...</div>
+  <script>
+    (function(){
+      const upEl = document.getElementById("up");
+      if(!upEl) return;
+      const steps = ["🎲 Подбор редкой модели...", "🎨 Наложение фона и узора...", "💎 Выпуск в коллекцию NFT..."];
+      let si = 0, stTimer = null;
+      const obs = new MutationObserver(() => {
+        if(upEl.classList.contains("on")){
+          si = 0;
+          const t = document.getElementById("upStepTxt");
+          if(t) t.textContent = steps[0];
+          clearInterval(stTimer);
+          stTimer = setInterval(() => {
+            si = (si + 1) % steps.length;
+            if(t) t.textContent = steps[si];
+          }, 650);
+        } else {
+          clearInterval(stTimer);
+          if(typeof window.fireConfetti === "function") window.fireConfetti();
+        }
+      });
+      obs.observe(upEl, {attributes: true, attributeFilter: ["class"]});
+    })();
+  </script>
+</div>
+<div class="sheetbg" id="sg"><div class="sheet gs">
  <div class="gtop"><button class="ib" onclick="closeS()">←</button><h1>Купить подарок</h1><span class="pill">⭐ <span class="bn"></span></span></div>
  <div class="grid" id="gg"></div>
  <div class="gbar" id="gb"><label id="gu" style="display:none;align-items:center;gap:10px;padding:6px 4px 10px;font-size:15px"><input type="checkbox" id="gup" style="width:20px;height:20px"> Оплатить улучшение до NFT · +50 ⭐</label><button class="big" id="bc" onclick="buy('chat')">Отправить в чат · <span class="pp">15</span> ⭐</button><button class="big alt" onclick="buy('me')">Купить себе · <span class="pp">15</span> ⭐</button></div>
