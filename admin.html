@@ -122,6 +122,7 @@ function info(id){
  +'<label>Имя</label><input id="dn" maxlength="30" value="'+esc(u.name)+'"><label>Ник (без @)</label><input id="du" maxlength="20" autocapitalize="off" value="'+esc(u.username)+'"><p class="hint">У собеседников в списке имя обновится после следующего сообщения этого человека.</p>'
  +'<div class="row"><button class="btn" onclick="saveProf()">Сохранить имя и ник</button></div>'
  +'<div class="row"><button class="btn g" onclick="closeD();bal(di)">⭐💎 Баланс</button><button class="btn g" onclick="copyId()">Копировать UID</button></div>'
+  +'<div class="row"><button class="btn g" onclick="toggleFlag(\'verified\')">'+(u.verified?'❌ Снять галочку ✓':'☑️ Выдать галочку ✓')+'</button><button class="btn g" onclick="toggleFlag(\'tester\')">'+(u.tester?'❌ Снять Тестера':'🧪 Выдать Тестера')+'</button></div>'
  +'<div class="row"><button class="btn g" onclick="rmPhoto()"'+(phOk(u.photo)?'':' disabled')+'>Убрать аватарку</button><button class="btn g" onclick="rmGifts()"'+(gc(u)?'':' disabled')+'>Очистить витрину</button></div>'
  +(b?'':'<label>Причина бана (необязательно)</label><input id="dr" maxlength="200" placeholder="спам, оскорбления…">')
  +'<div class="row"><button class="btn '+(b?'':'r')+'" onclick="ban(di,'+(b?'undefined':'$(\'dr\').value.trim()')+')">'+(b?'✅ Разбанить':'⛔ Забанить')+'</button><button class="btn g" style="color:var(--red)" onclick="del(di)">Удалить</button></div>'
