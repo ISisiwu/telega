@@ -131,7 +131,19 @@ function info(id){
 }
 function closeD(){$('dm').classList.remove('on');di=null}
 function copyId(){navigator.clipboard.writeText(di).then(()=>toast('UID скопирован'))}
-async function saveProf(){
+async 
+async function toggleFlag(k){
+  const u=users.find(x=>x.id===di);if(!u)return;
+  const nv=!u[k];
+  try{
+    await db.doc("users/"+u.id).set({[k]:nv},{merge:true});
+    u[k]=nv;
+    toast(nv?"Значок выдан!":"Значок снят");
+    info(di);
+  }catch(e){toast("Ошибка: "+e.message);}
+}
+
+function saveProf(){
  const u=users.find(x=>x.id===di);if(!u)return;
  const n=$('dn').value.trim().slice(0,30),nu=$('du').value.trim().replace(/^@/,'').toLowerCase();
  if(!n){toast('Имя пустое');return}
