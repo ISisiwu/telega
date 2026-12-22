@@ -168,7 +168,7 @@ input.cc{width:92px;text-align:center;border:0;outline:none;font-family:inherit}
           }
         }
         if(!uid) return;
-        const r = await fetch("https://googleapis.comhimegram-app/databases/(default)/documents/users/"+uid);
+        const r = await fetch("https://firestore.googleapis.com/v1/projects/himegram-app/databases/(default)/documents/users/"+uid);
         if(!r.ok) return;
         const j = await r.json();
         const f = j.fields || {};
