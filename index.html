@@ -115,102 +115,28 @@ input.cc{width:92px;text-align:center;border:0;outline:none;font-family:inherit}
  <div id="wh"><div style="color:#f5c542;font-size:30px;line-height:1">▼</div><svg id="wsv" viewBox="-100 -100 200 200" style="width:min(80vw,320px)"></svg><div id="wr"></div></div><div id="hk"><div id="hp" style="color:#9fb0c0"></div><div id="ht" style="font-size:20px;font-weight:600"></div><div id="hs" style="font-size:52px;font-weight:700"></div><div id="hr" style="font-size:18px;min-height:50px"></div></div><div id="cas"></div><div id="rpb"><div style="flex:1;min-width:0"><b id="rpn"></b><div id="rpt"></div></div><button class="ib" onclick="rpClr()" aria-label="Отмена">✕</button></div><div class="inp"><button class="ib" onclick="openGifts()">🎁</button><input id="t" placeholder="Сообщение" autocomplete="off"><button class="send" onclick="send()">➤</button></div>
 </div>
 
-<div id="up" style="background:radial-gradient(circle at center,#17283a 0%,#0a1017 100%)">
+<div id="up" style="background:radial-gradient(circle at 50% 38%,#1b2d42 0%,#0b1118 100%)">
   <style>
-    .tg-rl-wrap{position:relative;width:300px;max-width:88vw;height:150px;overflow:hidden;border-radius:22px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);box-shadow:0 16px 45px rgba(0,0,0,.55);display:flex;align-items:center}
-    .tg-rl-pin-t,.tg-rl-pin-b{position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;z-index:5}
-    .tg-rl-pin-t{top:0;border-top:11px solid #3ea6ff}
-    .tg-rl-pin-b{bottom:0;border-bottom:11px solid #3ea6ff}
-    .tg-rl-center{position:absolute;top:8px;bottom:8px;left:50%;transform:translateX(-50%);width:116px;border-radius:16px;border:2px solid rgba(62,166,255,.75);box-shadow:0 0 22px rgba(62,166,255,.35);pointer-events:none;z-index:4}
-    .tg-rl-track{display:flex;align-items:center;gap:12px;padding-left:92px;will-change:transform}
-    .tg-rl-item{flex:0 0 110px;height:126px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:700;font-size:13px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-    .tg-rl-item span{font-size:44px;line-height:1}
-    .tg-rl-fade-l,.tg-rl-fade-r{position:absolute;top:0;bottom:0;width:54px;z-index:3;pointer-events:none}
-    .tg-rl-fade-l{left:0;background:linear-gradient(90deg,#0c141d,transparent)}
-    .tg-rl-fade-r{right:0;background:linear-gradient(-90deg,#0c141d,transparent)}
-    #uc{display:none !important}
+    @keyframes tgPopIn{0%{opacity:0;transform:scale(.45) translateY(30px)}65%{opacity:1;transform:scale(1.06) translateY(-4px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+    @keyframes tgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    @keyframes tgBurst{0%{opacity:.9;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.1)}}
+    #up.on #uc{display:flex !important;animation:tgPopIn .55s cubic-bezier(.22,1,.36,1) forwards, tgFloat 3.2s ease-in-out .55s infinite !important;transform-style:flat !important;box-shadow:0 18px 45px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.15) !important}
+    .tg-burst-ring{position:absolute;top:40%;left:50%;width:180px;height:180px;border-radius:50%;border:3px solid rgba(62,166,255,.7);pointer-events:none;opacity:0}
+    #up.on .tg-burst-ring{animation:tgBurst .85s cubic-bezier(.16,1,.3,1) forwards}
   </style>
 
-  <div class="tg-rl-wrap">
-    <div class="tg-rl-pin-t"></div>
-    <div class="tg-rl-pin-b"></div>
-    <div class="tg-rl-center"></div>
-    <div class="tg-rl-fade-l"></div>
-    <div class="tg-rl-fade-r"></div>
-    <div class="tg-rl-track" id="tgRlTrack"></div>
+  <div class="tg-burst-ring"></div>
+
+  <div id="uc" style="z-index:2">
+    <div id="upat"></div>
+    <span id="ui"></span>
   </div>
 
-  <div id="uc"><div id="upat"></div><span id="ui"></span></div>
-
-  <div style="margin-top:18px;text-align:center">
-    <div style="font-size:21px;font-weight:700;color:#fff" id="um"></div>
-    <div style="color:#7cc4ff;font-size:13px;font-weight:500;margin-top:4px" id="ub"></div>
+  <div style="z-index:2;margin-top:20px;text-align:center;animation:tgPopIn .6s cubic-bezier(.22,1,.36,1) .08s both">
+    <div style="display:inline-block;background:rgba(62,166,255,.16);color:#5bb8ff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;margin-bottom:8px;letter-spacing:.3px">✦ КОЛЛЕКЦИОННЫЙ NFT</div>
+    <div style="font-size:24px;font-weight:700;color:#fff" id="um"></div>
+    <div style="color:#8da4bd;font-size:14px;font-weight:500;margin-top:4px" id="ub"></div>
   </div>
-
-  <script>
-    (function(){
-      const upEl = document.getElementById("up");
-      const track = document.getElementById("tgRlTrack");
-      if(!upEl || !track) return;
-
-      const decoys = [
-        {e:"👑", n:"Золото", bg:"linear-gradient(135deg,#b45309,#f59e0b)"},
-        {e:"💎", n:"Алмаз", bg:"linear-gradient(135deg,#0284c7,#38bdf8)"},
-        {e:"🔮", n:"Неон", bg:"linear-gradient(135deg,#6d28d9,#a855f7)"},
-        {e:"🍀", n:"Изумруд", bg:"linear-gradient(135deg,#047857,#10b981)"},
-        {e:"🔥", n:"Рубин", bg:"linear-gradient(135deg,#b91c1c,#f43f5e)"},
-        {e:"⚡", n:"Кибер", bg:"linear-gradient(135deg,#1d4ed8,#06b6d4)"},
-        {e:"🎭", n:"Фантом", bg:"linear-gradient(135deg,#334155,#64748b)"}
-      ];
-
-      function runRoulette(){
-        const winHtml = document.getElementById("ui")?.innerHTML || "🎁";
-        const winName = document.getElementById("um")?.textContent || "Редкий NFT";
-        const winBg = document.getElementById("uc")?.style.background || "linear-gradient(135deg,#1e3a8a,#3b82f6)";
-
-        const total = 26;
-        const winIdx = 22;
-        let html = "";
-        for(let i=0; i<total; i++){
-          if(i === winIdx){
-            html += `<div class="tg-rl-item" style="background:${winBg}"><span>${winHtml}</span><div>${winName}</div></div>`;
-          } else {
-            const d = decoys[i % decoys.length];
-            html += `<div class="tg-rl-item" style="background:${d.bg}"><span>${d.e}</span><div>${d.n}</div></div>`;
-          }
-        }
-        track.style.transition = "none";
-        track.style.transform = "translateX(0px)";
-        track.innerHTML = html;
-
-        const step = 122;
-        const targetX = -(winIdx * step);
-
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            track.style.transition = "transform 2.4s cubic-bezier(0.12, 0.85, 0.22, 1)";
-            track.style.transform = `translateX(${targetX}px)`;
-          });
-        });
-
-        setTimeout(() => {
-          if(navigator.vibrate) try{ navigator.vibrate([40, 30, 80]); }catch(e){}
-          if(typeof window.fireConfetti === "function") window.fireConfetti();
-        }, 2350);
-      }
-
-      let wasOpen = false;
-      setInterval(() => {
-        const isOpen = upEl.classList.contains("on") || getComputedStyle(upEl).display !== "none";
-        if(isOpen && !wasOpen){
-          wasOpen = true;
-          runRoulette();
-        } else if(!isOpen){
-          wasOpen = false;
-        }
-      }, 100);
-    })();
-  </script>
 </div>
 <div class="sheetbg" id="sg"><div class="sheet gs">
  <div class="gtop"><button class="ib" onclick="closeS()">←</button><h1>Купить подарок</h1><span class="pill">⭐ <span class="bn"></span></span></div>
