@@ -219,8 +219,8 @@ input.cc{width:92px;text-align:center;border:0;outline:none;font-family:inherit}
       const savedBio=localStorage.getItem('hg_bio');
       if(bio&&savedBio!==null&&!bio.value) bio.value=savedBio;
       document.getElementById('profBioText').textContent=(bio&&bio.value)||savedBio||'крутой';
-      const wBal=document.querySelector('#v-ton .bal, #v-ton h1, #v-ton b');
-      if(wBal&&wBal.textContent.includes('GRAM')) document.getElementById('profGramBal').textContent=wBal.textContent.trim()+' ›';
+      const tbv=document.getElementById('tbv');
+      if(tbv) document.getElementById('profGramBal').textContent='💎 '+(tbv.textContent.trim()||'0')+' GRAM ›';
     }
     setInterval(syncProfUI, 800);
   </script>
